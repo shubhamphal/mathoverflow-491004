@@ -3727,7 +3727,7 @@ private lemma coset3p_fixed {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) :
   have hV3 : ∀ u : Option (ZMod 3), p1Act u modV = u ↔ u = some 1 := fun u =>
     (hVi u).trans ⟨fun ⟨a, e, ha⟩ => e.trans (by
       revert ha; fin_cases a <;> intro h <;> first | rfl | cases h),
-      fun e => e ▸ ⟨1, rfl, rfl⟩⟩
+      fun e => e ▸ ⟨1, rfl, by rw [one_pow, show (1 : ZMod 3) + 1 + 1 = ((3 : ℕ) : ZMod 3) by push_cast; ring]; exact ZMod.natCast_self 3⟩⟩
   refine ⟨by simp [Cos3p, Fintype.card_prod, Fintype.card_option, ZMod.card], hS, ?_⟩
   by_cases hm2 : p % 3 = 2
   · simp only [hm2, ↓reduceIte, card_eq_zero, Finset.filter_eq_empty_iff, mem_univ,
@@ -5131,14 +5131,14 @@ private lemma al_21 {z : ℂ} (hz : z ∈ UHP) :
     have hcs : csqrt ((21 : ℂ) * z + 3) = sqrt 3 * csqrt ((7 : ℂ) * z + 1) := by
       rw [show (21 : ℂ) * z + 3 = ((3 : ℝ) : ℂ) * (7 * z + 1) by push_cast; ring,
         csqrt_mul (by norm_num : (0 : ℝ) < 3) hd7]
-    have t1 := eta_run_eq [some 1, none, some 2, none, some 4, none] (by omega) rfl
+    have t1 := eta_run_eq (a := -2) (b := -1) (c := 7) (d := 3) (e := -2) [some 1, none, some 2, none, some 4, none] (by omega) rfl
       (eta_r_mem 3 (by omega) hz) (w := w3) (by dsimp [w3]; push_cast; congr 1 <;> ring)
-    have t3 := eta_run_eq [none, some (-7), none, some (-1)] (by omega) rfl hz (w := 3 * w3)
+    have t3 := eta_run_eq (a := -6) (b := -1) (c := 7) (d := 1) (e := -8) [none, some (-7), none, some (-1)] (by omega) rfl hz (w := 3 * w3)
       (by
         dsimp [w3]; push_cast; rw [← mul_div_assoc, div_eq_div_iff d210 (by simpa using d70)]; ring)
-    have t7 := eta_run_eq [some 3, none, some (-2)] (by omega) rfl (eta_r_mem 21 (by omega) hz)
+    have t7 := eta_run_eq (a := -2) (b := -7) (c := 1) (d := 3) (e := -2) [some 3, none, some (-2)] (by omega) rfl (eta_r_mem 21 (by omega) hz)
       (w := 7 * w3) (by dsimp [w3]; push_cast; rw [← mul_div_assoc]; congr 1 <;> ring)
-    have t21 := eta_run_eq [some 1, none, some (-6)] (by omega) rfl (eta_r_mem 7 (by omega) hz)
+    have t21 := eta_run_eq (a := -6) (b := -7) (c := 1) (d := 1) (e := -8) [some 1, none, some (-6)] (by omega) rfl (eta_r_mem 7 (by omega) hz)
       (w := 21 * w3) (by dsimp [w3]; push_cast
                          rw [← mul_div_assoc, div_eq_div_iff d210 (by simpa using d70)]; ring)
     norm_num at t1 t3 t7 t21; rw [show (7 : ℂ) * (3 * z) = 21 * z by ring] at t1
@@ -5157,16 +5157,16 @@ private lemma al_21 {z : ℂ} (hz : z ∈ UHP) :
     have hcs : csqrt ((21 : ℂ) * z + 7) = sqrt 7 * csqrt ((3 : ℂ) * z + 1) := by
       rw [show (21 : ℂ) * z + 7 = ((7 : ℝ) : ℂ) * (3 * z + 1) by push_cast; ring,
         csqrt_mul (by norm_num : (0 : ℝ) < 7) hd3]
-    have t1 := eta_run_eq [some 2, none, some (-3),
+    have t1 := eta_run_eq (a := 1) (b := 2) (c := 3) (d := 7) (e := -1) [some 2, none, some (-3),
       none] (by norm_num : (0 : ℤ) < 3) rfl (eta_r_mem 7 (by omega) hz)
       (w := w7) (by dsimp [w7]; push_cast; congr 1 <;> ring)
-    have t3 := eta_run_eq [some 7, none, some 1] (by omega) rfl (eta_r_mem 21 (by omega) hz)
+    have t3 := eta_run_eq (a := 1) (b := 6) (c := 1) (d := 7) (e := 5) [some 7, none, some 1] (by omega) rfl (eta_r_mem 21 (by omega) hz)
       (w := 3 * w7) (by dsimp [w7]; push_cast; rw [← mul_div_assoc]; congr 1 <;> ring)
-    have t7 := eta_run_eq [none, some (-3), none,
+    have t7 := eta_run_eq (a := 7) (b := 2) (c := 3) (d := 1) (e := -1) [none, some (-3), none,
       some 2] (by norm_num : (0 : ℤ) < 3) rfl hz (w := 7 * w7)
       (by
         dsimp [w7]; push_cast; rw [← mul_div_assoc, div_eq_div_iff d210 (by simpa using d30)]; ring)
-    have t21 := eta_run_eq [some 1, none, some 7] (by omega) rfl (eta_r_mem 3 (by omega) hz)
+    have t21 := eta_run_eq (a := 7) (b := 6) (c := 1) (d := 1) (e := 5) [some 1, none, some 7] (by omega) rfl (eta_r_mem 3 (by omega) hz)
       (w := 21 * w7) (by dsimp [w7]; push_cast
                          rw [← mul_div_assoc, div_eq_div_iff d210 (by simpa using d30)]; ring)
     norm_num at t1 t3 t7 t21; rw [show (3 : ℂ) * (7 * z) = 21 * z by ring] at t1
@@ -6099,17 +6099,17 @@ private lemma cusp6_lim :
           (c : ℂ) * (s * w) + d = m * ((3 : ℂ) * w + 2) →
         eta v' = z24 ^ e * (sqrt m * csqrt (3 * w + 2)) * eta (s * w) :=
       fun o hr hc hm hs hv hd => hcert o hr hc hm hw hu hv hd hs
-    have t1 := hc2 (v' := v) [some 2, none, some 2, none, some 2, none,
+    have t1 := hc2 (a := 1) (b := 1) (c := 3) (d := 4) (e := -2) (v' := v) [some 2, none, some 2, none, some 2, none,
       some 1] rfl (by omega) (m := 2) (s :=
       2) (by omega) (by omega) (by dsimp [v]; push_cast; ring) (by push_cast; ring)
-    have t2 := hc2 (v' := 2 * v) [some 1, none, some 3, none,
+    have t2 := hc2 (a := 2) (b := 1) (c := 3) (d := 2) (e := -1) (v' := 2 * v) [some 1, none, some 3, none,
       some 1] rfl (by omega) (m := 1) (s := 1) (by omega) (by omega) (by
       dsimp [v]; push_cast; rw [← mul_div_assoc, div_eq_div_iff hd6 (by simpa using hun)]
       ring) (by push_cast; ring)
-    have t3 := hc2 (v' := 3 * v) [some 4, none,
+    have t3 := hc2 (a := 1) (b := 3) (c := 1) (d := 4) (e := 2) (v' := 3 * v) [some 4, none,
       some 1] rfl (by omega) (m := 2) (s := 6) (by omega) (by omega) (by
       dsimp [v]; push_cast; rw [← mul_div_assoc]; ring) (by push_cast; ring)
-    have t6 := hc2 (v' := 6 * v) [some 2, none,
+    have t6 := hc2 (a := 2) (b := 3) (c := 1) (d := 2) (e := 1) (v' := 6 * v) [some 2, none,
       some 2] rfl (by omega) (m := 1) (s := 3) (by omega) (by omega) (by
       dsimp [v]; push_cast; rw [← mul_div_assoc, div_eq_div_iff hd6 (by simpa using hun)]
       ring) (by push_cast; ring)
@@ -6128,17 +6128,17 @@ private lemma cusp6_lim :
     have hmw : moebius (cRep 2 3) z = v := by
       obtain ⟨p, d⟩ := hP 2 (by linarith); change moebius (lowerParabolic 2) z = _
       rw [p, div_eq_div_iff d hd6]; simp only [w]; push_cast; ring
-    have t1 := hcert [some 2, none, some 2, none,
+    have t1 := hcert (a := 1) (b := 1) (c := 2) (d := 3) (e := -1) [some 2, none, some 2, none,
       some 1] rfl (by omega) (m := 3) (s := 3) (by omega) hw hu (v := v) (by
       dsimp [v]; push_cast; ring) (by push_cast; ring) (by omega)
-    have t2 := hcert [some 3, none,
+    have t2 := hcert (a := 1) (b := 2) (c := 1) (d := 3) (e := 1) [some 3, none,
       some 1] rfl (by omega) (m := 3) (s := 6) (by omega) hw hu (v := 2 * v) (by
       dsimp [v]; push_cast; rw [← mul_div_assoc]; ring) (by push_cast; ring) (by omega)
-    have t3 := hcert [some 1, none, some 2, none,
+    have t3 := hcert (a := 3) (b := 1) (c := 2) (d := 1) (e := -1) [some 1, none, some 2, none,
       some 2] rfl (by omega) (m := 1) (s := 1) (by omega) hw hu (v := 3 * v) (by
       dsimp [v]; push_cast; rw [← mul_div_assoc, div_eq_div_iff hd6 (by simpa using hun)]
       ring) (by push_cast; ring) (by omega)
-    have t6 := hcert [some 1, none,
+    have t6 := hcert (a := 3) (b := 2) (c := 1) (d := 1) (e := 1) [some 1, none,
       some 3] rfl (by omega) (m := 1) (s := 2) (by omega) hw hu (v := 6 * v) (by
       dsimp [v]; push_cast; rw [← mul_div_assoc, div_eq_div_iff hd6 (by simpa using hun)]
       ring) (by push_cast; ring) (by omega)
