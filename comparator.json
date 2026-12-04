@@ -1,0 +1,37 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Mathoverflow491004.exists_meromorphic_cubeRoot",
+    "Mathoverflow491004.exists_unramified_normal_cubeRoot_subgroup",
+    "Mathoverflow491004.parabolic_whitehead_generation",
+    "Mathoverflow491004.shimuraCubicSubgroup_properties",
+    "Mathoverflow491004.isUnramified_shimuraCubicSubgroup_iff",
+    "Mathoverflow491004.congruence_unramified_classification",
+    "Mathoverflow491004.cubeRoot_congruence_trichotomy",
+    "Mathoverflow491004.cubeRoot_gamma0_9p_iff_gamma0_3p",
+    "Mathoverflow491004.card_congruence_normal_index3",
+    "Mathoverflow491004.card_congruence_unramified_normal_index3",
+    "Mathoverflow491004.gamma0_9p_normal_index3",
+    "Mathoverflow491004.card_normal_index3",
+    "Mathoverflow491004.card_noncongruence_normal_index3",
+    "Mathoverflow491004.exists_noncongruence_normal_index3",
+    "Mathoverflow491004.card_unramified_normal_index3",
+    "Mathoverflow491004.card_noncongruence_unramified_normal_index3",
+    "Mathoverflow491004.four_le_card_noncongruence_unramified_normal_index3",
+    "Mathoverflow491004.not_forall_index3_congruence",
+    "Mathoverflow491004.modularGenus3p_eq_zero_iff",
+    "Mathoverflow491004.weierstrass_equation_21",
+    "Mathoverflow491004.torsion21_properties",
+    "Mathoverflow491004.cubeRoot_modular_on_X0_6",
+    "Mathoverflow491004.exists_cuspUnit6_noncongruence_cubeRoot",
+    "Mathoverflow491004.counterexample21_disproof",
+    "Mathoverflow491004.not_forall_cubeRoot_congruence"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

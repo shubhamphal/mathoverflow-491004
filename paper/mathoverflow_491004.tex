@@ -1,0 +1,788 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage[textwidth=6.1in,textheight=8.6in,centering]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable}
+\usepackage{xurl}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\raggedbottom
+\allowdisplaybreaks
+
+\newcommand{\leandecl}[1]{{\footnotesize\texttt{#1}}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title[Noncongruence Cube Roots of Modular Functions on $X_0(3p)$]{Noncongruence Cube Roots of Modular Functions on \texorpdfstring{$X_0(3p)$}{X0(3p)}}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 11F03, 11F06; Secondary 14H52, 20H05, 30D30}
+\keywords{Modular functions, noncongruence subgroups, cube roots, modular curves, Dedekind eta-quotients, Shimura subgroup, generalized modular forms, Lean 4 formalization}
+
+\begin{document}
+
+\begin{abstract}
+Let $p \ne 3$ be a prime and let $f$ be a meromorphic modular function on the modular curve $X_0(3p)$ that has neither zeros nor poles at any cusp and whose divisor on $X_0(3p)$ has the form $\mathrm{div}(f) = 3 D$ for a degree-zero divisor $D$. We resolve in the negative a question posed by yhb in April 2025 (MathOverflow Question~491004) asking whether a cube root $f^{1/3}$ is necessarily modular for some congruence subgroup of $\mathrm{SL}_2(\mathbb{Z})$, including the candidate $\Gamma_0(9p)$. On the genus-one modular curve $X_0(21)$ ($p = 7$, elliptic curve $Y^2 + X Y = X^3 - 4 X - 1$), built explicitly from two Dedekind eta-quotients $B$ and $C$, we take the unique real $3$-torsion inflection point $P_0 = (r_0, y_0)$ with $r_0 \in (299/100, 3)$ and tangent line $L_0 = 0$ and construct the explicit modular function $g_{21} = (X - r_0)^3 / L_0^2$. We prove that $g_{21}$ is finite and nonzero at all four cusps of $X_0(21)$, has divisor $3([-P_0] - [P_0])$ on $\Gamma_0(21) \backslash \mathcal{H}$, and admits a holomorphic-at-cusps meromorphic cube root invariant under an unramified normal index-$3$ noncongruence subgroup of $\Gamma_0(21)$, yet admits no meromorphic cube root invariant under any congruence subgroup of $\mathrm{SL}_2(\mathbb{Z})$. Beyond the disproof, we prove a complete congruence trichotomy for every prime $p \ne 3$ (a cube root is modular for a congruence subgroup if and only if it is already modular for $\Gamma_0(3p)$, or $p \equiv 1 \pmod 9$ and it is modular for the Shimura cubic subgroup $\Delta_3(3p)$; passing to $\Gamma_0(9p)$ never creates new cube roots), determine the exact counts of all, congruence, unramified, and unramified noncongruence normal index-$3$ subgroups of $\Gamma_0(3p)$, establish the affirmative theorem in the unique genus-zero case $X_0(6)$ ($p = 2$), and exhibit a cusp-supported eta-quotient $u_6$ on $X_0(6)$ whose cube root is likewise strictly noncongruence. Every definition and theorem is formalized in Lean 4 with Mathlib with zero unproven assumptions.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}
+
+\subsection{The problem and context}
+
+For a finite-index subgroup $\Gamma \le \mathrm{SL}_2(\mathbb{Z})$ acting on the complex upper half-plane $\mathcal{H} = \{z \in \mathbb{C} : \mathrm{Im}(z) > 0\}$ by fractional linear transformations $\gamma \cdot z = (a z + b)/(c z + d)$, let $X(\Gamma)$ denote the compactified modular curve obtained by adjoining the cusps $\Gamma \backslash \mathbb{P}^1(\mathbb{Q})$, and write $X_0(N) = X(\Gamma_0(N))$ for the Hecke congruence subgroup
+
+\begin{equation}\tag{1.1}
+\Gamma_0(N) = \left\{\begin{pmatrix} a & b \\ c & d \end{pmatrix} \in \mathrm{SL}_2(\mathbb{Z}) : c \equiv 0 \pmod N\right\}.
+\end{equation}
+
+When a nonzero meromorphic modular function $f$ on $X_0(N)$ has divisor divisible by an integer $m \ge 2$, analytic continuation extracts a single-valued meromorphic $m$-th root $h = f^{1/m}$ on $\mathcal{H}$ transforming under $\Gamma_0(N)$ by a unitary character $\chi : \Gamma_0(N) \to \mu_m$ of order dividing $m$; hence $h$ is a weight-zero generalized modular form (in the sense of Knopp and Mason \cite{ref2} and Kohnen and Mason \cite{ref3}) and an honest modular function on the normal subgroup $H = \ker(\chi) \trianglelefteq \Gamma_0(N)$ of index dividing $m$. Because $\mathrm{SL}_2(\mathbb{Z})$ fails the congruence subgroup property and admits a rich abundance of finite-index noncongruence subgroups \cite{ref1,ref4,ref9}, the arithmetic problem is to decide when $H$ is forced to contain a principal congruence subgroup $\Gamma(M) = \{\gamma \in \mathrm{SL}_2(\mathbb{Z}) : \gamma \equiv I_2 \pmod M\}$.
+
+On April 14, 2025, yhb posed the following question on MathOverflow \cite{ref10} for cube roots on $X_0(3p)$.
+
+\begin{question}[yhb \cite{ref10}]
+Let $p \ne 3$ be a prime and let $f$ be a meromorphic modular function on $\Gamma_0(3p)$ having neither zeros nor poles at any cusp and having divisor $\mathrm{div}(f) = 3 D$ on $X_0(3p)$ for some degree-zero divisor $D$. Determine whether a cube root $f^{1/3}$ is necessarily a modular function for some congruence subgroup of $\mathrm{SL}_2(\mathbb{Z})$, such as $\Gamma_0(9p)$.
+\end{question}
+
+In the discussion under \cite{ref10}, abx observed via the Jacobian $J_0(3p)$ that a divisor class $[D] \in J_0(3p)[3]$ of exact order $3$ corresponds to an unramified cyclic degree-$3$ cover $Y \to X_0(3p)$, uniformized by a normal index-$3$ subgroup $H \trianglelefteq \Gamma_0(3p)$, and that one must distinguish between congruence and noncongruence covers among such subgroups. By Wohlfahrt's level theory \cite{ref9} and the theory of the Shimura subgroup of $J_0(N)$ (Mazur \cite[Chapter~II, Section~11]{ref5} and Stevens \cite[Chapter~1]{ref8}), unramified abelian covers of $X_0(3p)$ that remain congruence are severely constrained, whereas for genus $g = g(X_0(3p)) \ge 1$ the $3$-torsion group $J_0(3p)[3] \cong (\mathbb{Z}/3\mathbb{Z})^{2g}$ produces $(3^{2g} - 1)/2 \ge 4$ unramified cyclic cubic covers. In contrast to the congruence case, the subgroup $\Gamma_0(9p)$ has index $3$ in $\Gamma_0(3p)$ (and is in fact normal), yet the degeneracy cover $X_0(9p) \to X_0(3p)$ ramifies over the cusps of $3$-valuation $1$, so it cannot absorb an unramified cubic character.
+
+In this paper we give a complete, self-contained negative answer to Question~1.1 together with a full classification of the congruence and noncongruence behavior of cube roots and normal index-$3$ subgroups of $\Gamma_0(3p)$ for all primes $p \ne 3$, as well as an analysis of what happens when the cusp-nonvanishing hypothesis is relaxed on $X_0(6)$.
+
+\subsection{Precise conventions}
+
+To state the results with complete precision (matching our formalization line for line), let $\Gamma \le \mathrm{SL}_2(\mathbb{Z})$ be any subgroup. For $z \in \mathcal{H}$, the reduced stabilizer order (ramification index relative to the projection $\mathcal{H} \to \Gamma \backslash \mathcal{H}$) is the cardinality
+
+\begin{equation}\tag{1.2}
+e_\Gamma(z) = \left|\{\gamma \in \Gamma : \gamma \cdot z = z\} / (\Gamma \cap \{\pm I_2\})\right|,
+\end{equation}
+
+which equals $1$ at non-elliptic points and equals $2$ or $3$ at elliptic fixed points when $-I_2 \in \Gamma$ (for $\Gamma_0(3p)$, no element has trace $0$ since $-1$ is not a square modulo $3$, so $e_{\Gamma_0(3p)}(z) \in \{1, 3\}$ everywhere on $\mathcal{H}$).
+
+\begin{enumerate}
+\item A function $f : \mathbb{C} \to \mathbb{C}$ is a \emph{meromorphic modular function for $\Gamma$} if $f$ is meromorphic on $\mathcal{H}$ with finite meromorphic order $\mathrm{ord}_z(f) \in \mathbb{Z}$ at every $z \in \mathcal{H}$ (in particular $f$ is not identically zero), satisfies $f(\gamma \cdot z) = f(z)$ on a punctured neighborhood of every $z \in \mathcal{H}$ for every $\gamma \in \Gamma$, and has at most meromorphic exponential growth at every cusp: for every $\sigma \in \mathrm{SL}_2(\mathbb{Z})$ there exist $B, C, A \in \mathbb{R}$ such that $|f(\sigma \cdot z)| \le C e^{A\,\mathrm{Im}(z)}$ whenever $\mathrm{Im}(z) \ge B$. (Using punctured-neighborhood invariance removes any sensitivity to junk values assigned at poles.)
+\item We say that $f$ \emph{has no zeros or poles at any cusp} if for every $\sigma \in \mathrm{SL}_2(\mathbb{Z})$ there exists $c_\sigma \in \mathbb{C} \setminus \{0\}$ such that $f(\sigma \cdot z) \to c_\sigma$ as $\mathrm{Im}(z) \to +\infty$.
+\item We say that $f$ \emph{has triple degree-zero divisor on $\Gamma \backslash \mathcal{H}$} if there exists a finitely supported function $D : \Gamma \backslash \mathcal{H} \to \mathbb{Z}$ with $\sum_{x \in \Gamma \backslash \mathcal{H}} D(x) = 0$ such that
+\end{enumerate}
+
+\begin{equation}\tag{1.3}
+\mathrm{ord}_z(f) = 3\, e_\Gamma(z)\, D(\Gamma z) \qquad \text{for every } z \in \mathcal{H}.
+\end{equation}
+
+When $f$ has no cusp zeros or poles, the chart coordinate at a point $z \in \mathcal{H}$ of ramification index $e_\Gamma(z)$ pulls a local uniformizer on $X(\Gamma)$ back to a parameter of order $e_\Gamma(z)$, so $\mathrm{ord}_{\Gamma z}^{\,X(\Gamma)}(f) = \mathrm{ord}_z(f) / e_\Gamma(z)$ and (1.3) is literally the identity $\mathrm{div}_{X(\Gamma)}(f) = 3 D$ with $\deg(D) = 0$.
+
+\begin{enumerate}
+\item A function $h : \mathbb{C} \to \mathbb{C}$ is a \emph{cube root of $f$ on $\mathcal{H}$} if $h(w)^3 = f(w)$ on a punctured neighborhood of every $z \in \mathcal{H}$.
+\item A subgroup $H \le \Gamma$ is \emph{normal of index $3$} if $H \trianglelefteq \Gamma$ and $[\Gamma : H] = 3$, and \emph{unramified in $\Gamma$} if $-I_2 \in H$ and $H$ contains every parabolic element ($\gamma \ne \pm I_2$, $\mathrm{tr}(\gamma) = \pm 2$) and every elliptic element ($\mathrm{tr}(\gamma) \in \{-1, 0, 1\}$) of $\Gamma$.
+\item A subgroup $\Gamma \le \mathrm{SL}_2(\mathbb{Z})$ is a \emph{congruence subgroup} if $\Gamma(N) \le \Gamma$ for some integer $N \ge 1$.
+\end{enumerate}
+
+\subsection{Statement of main results}
+
+Our first main result constructs an explicit eta-quotient counterexample on $X_0(21)$ ($p = 7$) and disproves Question~1.1. Let $\eta(z) = e^{\pi i z / 12} \prod_{n=1}^{\infty} (1 - q^n)$ with $q = e^{2 \pi i z}$ be the Dedekind eta function, and define on $\mathcal{H}$ the Newman eta-quotients \cite{ref6,ref7}
+
+\begin{equation}\tag{1.4}
+B(z) = \frac{\eta(z)\,\eta(3z)}{\eta(7z)\,\eta(21z)}, \qquad C(z) = \left(\frac{\eta(3z)\,\eta(7z)}{\eta(z)\,\eta(21z)}\right)^2,
+\end{equation}
+
+together with the Weierstrass coordinates
+
+\begin{equation}\tag{1.5}
+X(z) = B(z) C(z) - 2, \qquad Y(z) = (B(z) C(z) - 1) B(z) + B(z) C(z) + 1.
+\end{equation}
+
+We prove that $(X, Y)$ maps $X_0(21)$ onto the elliptic curve $E_{21} : Y^2 + X Y = X^3 - 4 X - 1$ (conductor $21$, discriminant $\Delta = 3969 = 3^4 \cdot 7^2$, invariants $c_4 = 193$, $c_6 = 575$, $j = 193^3 / 3969$). Its $3$-division polynomial $\psi_3(x) = 3 x^4 + x^3 - 24 x^2 - 12 x - 17$ has a unique real root $r_0$ in $[2, 3]$ (satisfying $299/100 < r_0 < 3$, numerically $r_0 = 2.994851841159\ldots$). Setting
+
+\begin{equation}\tag{1.6}
+y_0 = \frac{-r_0 + \sqrt{r_0^2 + 4(r_0^3 - 4 r_0 - 1)}}{2}, \qquad m_0 = \frac{3 r_0^2 - 4 - y_0}{2 y_0 + r_0},
+\end{equation}
+
+the point $P_0 = (r_0, y_0) \in E_{21}(\mathbb{R})$ has exact order $3$ with opposite $-P_0 = (r_0, -y_0 - r_0)$, its inflection tangent function $L_0(z) = Y(z) - y_0 - m_0 (X(z) - r_0)$ has divisor $3[P_0] - 3[\infty]$, and the rational function
+
+\begin{equation}\tag{1.7}
+g_{21}(z) = \frac{(X(z) - r_0)^3}{L_0(z)^2}
+\end{equation}
+
+satisfies the following theorem.
+
+\begin{theorem}
+(Explicit counterexample on $X_0(21)$). \emph{The function $g_{21}$ of (1.7) is a meromorphic modular function for $\Gamma_0(21)$, has finite nonzero limits at all cusps (taking the value $1$ at $\infty$ and $-1$ at $1/3$, and finite nonzero real values at $0$ and $1/7$), and has triple degree-zero divisor $\mathrm{div}(g_{21}) = 3([-P_0] - [P_0])$ supported on two distinct non-elliptic $\Gamma_0(21)$-orbits in $\mathcal{H}$. Moreover:}
+
+(a) There exist an unramified normal index-$3$ noncongruence subgroup $H \trianglelefteq \Gamma_0(21)$ and a meromorphic modular function $h$ for $H$, having neither zeros nor poles at any cusp, such that $h^3 = g_{21}$ on $\mathcal{H}$.
+
+(b) There exist no congruence subgroup $\Gamma \le \mathrm{SL}_2(\mathbb{Z})$ and no meromorphic modular function $h$ for $\Gamma$ such that $h^3 = g_{21}$ on $\mathcal{H}$.
+\end{theorem}
+
+Theorem~1.2 sits inside a general structural theory that holds for every prime $p \ne 3$. First, analytic cube-root extraction reduces Question~1.1 to unramified normal index-$3$ subgroups.
+
+\begin{theorem}[Unramified normal cube-root monodromy]
+Let $\Gamma \le \mathrm{SL}_2(\mathbb{Z})$ be any subgroup containing $-I_2$ and having no element of trace $0$ (in particular $\Gamma = \Gamma_0(3p)$ for any integer $p \ge 1$). If $f$ is a meromorphic modular function for $\Gamma$ with no cusp zeros or poles and triple degree-zero divisor on $\Gamma \backslash \mathcal{H}$, then there exist an unramified normal subgroup $H \trianglelefteq \Gamma$ with either $H = \Gamma$ or $[\Gamma : H] = 3$ and a meromorphic modular function $h$ for $H$ with no cusp zeros or poles such that $h^3 = f$ on $\mathcal{H}$; furthermore, for every subgroup $\Gamma' \le \Gamma$ and meromorphic cube root $h'$ of $f$ invariant under $\Gamma'$, one has $\Gamma' \le H$.
+\end{theorem}
+
+Second, define the \emph{Shimura cubic subgroup}
+
+\begin{equation}\tag{1.8}
+\Delta_3(3p) = \left\{\gamma = \begin{pmatrix} a & b \\ c & d \end{pmatrix} \in \Gamma_0(3p) : d^{(p-1)/3} \equiv 1 \pmod p\right\}.
+\end{equation}
+
+When $p \equiv 1 \pmod 3$, $\Delta_3(3p)$ is a congruence normal index-$3$ subgroup of $\Gamma_0(3p)$ of level $3p$ (corresponding to the unique cubic quotient of $(\mathbb{Z}/p\mathbb{Z})^{\times} / \{\pm 1\}$; compare \cite[Chapter~II, Section~11]{ref5}).
+
+\begin{theorem}[Congruence classification and trichotomy]
+Let $p \ne 3$ be a prime.
+
+(a) For a subgroup $H \le \Gamma_0(3p)$, the three properties (i) $H$ is normal of index $3$ in $\Gamma_0(3p)$, (ii) $H$ is unramified in $\Gamma_0(3p)$, and (iii) $H$ is a congruence subgroup of $\mathrm{SL}_2(\mathbb{Z})$ hold simultaneously if and only if $p \equiv 1 \pmod 9$ and $H = \Delta_3(3p)$.
+
+(b) Let $f$ satisfy the hypotheses of Question~1.1 on $\Gamma_0(3p)$. Then $f$ admits a meromorphic cube root modular for some congruence subgroup $\Gamma \le \mathrm{SL}_2(\mathbb{Z})$ if and only if either $f$ already has a cusp-nonvanishing meromorphic cube root modular for $\Gamma_0(3p)$, or $p \equiv 1 \pmod 9$ and $f$ has a cusp-nonvanishing meromorphic cube root modular for $\Delta_3(3p)$.
+\end{theorem}
+
+Notice that when $p \equiv 1 \pmod 9$ (first occurring at $p = 19$, then $p = 37, 73, \ldots$), there do exist functions $f$ on $\Gamma_0(3p)$ satisfying Question~1.1 that are not cubes on $\Gamma_0(3p)$ yet become cubes on the level-$3p$ congruence subgroup $\Delta_3(3p)$ (via the unramified cubic Shimura cover $X_{\Delta_3(3p)} \to X_0(3p)$), whereas even then the candidate $\Gamma_0(9p)$ mentioned in \cite{ref10} never helps.
+
+\begin{corollary}
+(Descent from $\Gamma_0(9p)$ to $\Gamma_0(3p)$). \emph{For every prime $p \ne 3$ and every $f$ on $\Gamma_0(3p)$ satisfying the hypotheses of Question~1.1, $f$ admits a meromorphic cube root modular for $\Gamma_0(9p)$ if and only if $f$ already admits a meromorphic cube root modular for $\Gamma_0(3p)$.}
+\end{corollary}
+
+Third, we determine the exact cardinalities of all four families of normal index-$3$ subgroups of $\Gamma_0(3p)$. Recall that for a prime $p \ne 3$, the genus of $X_0(3p)$ is
+
+\begin{equation}\tag{1.9}
+g = g(X_0(3p)) = \begin{cases} (p - 2)/3 & \text{if } p \equiv 2 \pmod 3, \\ (p - 4)/3 & \text{if } p \equiv 1 \pmod 3, \end{cases}
+\end{equation}
+
+and let $\nu_3(p)$ denote the number of order-$3$ elliptic points of $X_0(3p)$, so $\nu_3(p) = 0$ if $p \equiv 2 \pmod 3$ and $\nu_3(p) = 2$ if $p \equiv 1 \pmod 3$; then $2 g + 3 + \nu_3(p)$ equals $(2p + 5)/3$ when $p \equiv 2 \pmod 3$ and $(2p + 7)/3$ when $p \equiv 1 \pmod 3$.
+
+\begin{theorem}
+(Exact counts of normal index-$3$ subgroups of $\Gamma_0(3p)$). \emph{Let $p \ne 3$ be a prime, with $g = g(X_0(3p))$ as in (1.9) and $\nu_3(p) \in \{0, 2\}$ as above.}
+
+(a) The total number of normal index-$3$ subgroups of $\Gamma_0(3p)$ is $(3^{2g + 3 + \nu_3(p)} - 1)/2$, that is, $(3^{(2p+5)/3} - 1)/2$ if $p \equiv 2 \pmod 3$ and $(3^{(2p+7)/3} - 1)/2$ if $p \equiv 1 \pmod 3$.
+
+(b) The number of congruence normal index-$3$ subgroups of $\Gamma_0(3p)$ is $c(p) = 4$ if $p \equiv 2 \pmod 3$ and $c(p) = 13$ if $p \equiv 1 \pmod 3$ (all containing $\Gamma(9p)$, with $\Gamma_0(9p)$ always among them and always ramified). Hence the number of noncongruence normal index-$3$ subgroups is $(3^{2g + 3 + \nu_3(p)} - 1)/2 - c(p) \ge 9$, which is strictly positive for every prime $p \ne 3$ (already $9$ for $p = 2$, $117$ for $p = 5$, and $1080$ for $p = 7$).
+
+(c) The number of unramified normal index-$3$ subgroups of $\Gamma_0(3p)$ is $(3^{2g} - 1)/2$.
+
+(d) The number of unramified noncongruence normal index-$3$ subgroups of $\Gamma_0(3p)$ is
+
+\begin{equation}\tag{1.10}
+N_{\mathrm{unr}}^{\mathrm{nc}}(p) = \frac{3^{2g} - 1}{2} - \mathbf{1}_{p \equiv 1 \pmod 9},
+\end{equation}
+
+which equals $0$ for $p = 2$ and satisfies $N_{\mathrm{unr}}^{\mathrm{nc}}(p) \ge 4$ for every prime $p \ge 5$.
+\end{theorem}
+
+Table~1 lists the exact subgroup counts produced by Theorem~1.6 for all primes $p \ne 3$ up to $37$. By Weil pairing / Kummer theory on $J_0(3p)[3]$, each of the $N_{\mathrm{unr}}^{\mathrm{nc}}(p)$ unramified noncongruence subgroups corresponds to a pair of inverse order-$3$ divisor classes $\pm [D]$ whose representing modular functions have strictly noncongruence cube roots; thus $p = 5$ and $p = 7$ are the smallest primes at which counterexamples exist (four pairs each), and $p = 7$ affords the particularly transparent rational eta-quotient realization (1.7) because $B$ and $C$ both have degree $2$ on $X_0(21)$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact counts of normal index-$3$ subgroups of $\Gamma_0(3p)$ for all primes $p \ne 3$ with $p \le 37$ (Theorem~1.6).}
+{\footnotesize
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+$p$ & $p \bmod 9$ & $g$ & Total & Cong. & Noncong. & Unr. & Unr.\ c. & Unr.\ nc. \\
+\midrule
+2 & 2 & 0 & 13 & 4 & 9 & 0 & 0 & 0 \\
+5 & 5 & 1 & 121 & 4 & 117 & 4 & 0 & 4 \\
+7 & 7 & 1 & 1093 & 13 & 1080 & 4 & 0 & 4 \\
+11 & 2 & 3 & 9841 & 4 & 9837 & 364 & 0 & 364 \\
+13 & 4 & 3 & 88573 & 13 & 88560 & 364 & 0 & 364 \\
+17 & 8 & 5 & 797161 & 4 & 797157 & 29524 & 0 & 29524 \\
+19 & 1 & 5 & 7174453 & 13 & 7174440 & 29524 & 1 & 29523 \\
+23 & 5 & 7 & 64570081 & 4 & 64570077 & 2391484 & 0 & 2391484 \\
+29 & 2 & 9 & 5230176601 & 4 & 5230176597 & 193710244 & 0 & 193710244 \\
+31 & 4 & 9 & 47071589413 & 13 & 47071589400 & 193710244 & 0 & 193710244 \\
+37 & 1 & 11 & 3812798742493 & 13 & 3812798742480 & 15690529804 & 1 & 15690529803 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Fourth, in the unique genus-zero case $p = 2$, Question~1.1 has an affirmative answer, while dropping cusp-nonvanishing immediately produces a noncongruence cube root even on $X_0(6)$ (compare the classical noncongruence root constructions on genus-zero curves in \cite{ref1,ref3}).
+
+\begin{theorem}
+(Sharp dichotomy on $X_0(6)$). \emph{For $p = 2$ ($\Gamma_0(6)$, genus $0$):}
+
+(a) Every meromorphic modular function $f$ for $\Gamma_0(6)$ with no cusp zeros or poles and triple degree-zero divisor admits a cusp-nonvanishing meromorphic cube root $h$ that is already modular for $\Gamma_0(6)$.
+
+(b) The holomorphic nonvanishing eta-quotient
+
+\begin{equation}\tag{1.11}
+u_6(z) = \frac{\eta(z)^4\,\eta(6z)^8}{\eta(2z)^8\,\eta(3z)^4} = q - 4 q^2 + 10 q^3 - 20 q^4 + 39 q^5 - 76 q^6 + O(q^7)
+\end{equation}
+
+is a modular unit on $\Gamma_0(6)$ (with divisor $[\infty] - [1/2]$ concentrated at the cusps, so $u_6$ is holomorphic and zero-free on $\mathcal{H}$ and admits a holomorphic cube root $h_6$ on $\mathcal{H}$) such that $h_6$ is modular for a normal index-$3$ noncongruence subgroup $H_6 \trianglelefteq \Gamma_0(6)$, whereas no meromorphic cube root of $u_6$ is modular for any congruence subgroup of $\mathrm{SL}_2(\mathbb{Z})$.
+\end{theorem}
+
+\begin{corollary}[Negative resolution of Question~1.1]
+It is false that for every prime $p \ne 3$ and every meromorphic modular function $f$ on $\Gamma_0(3p)$ with no cusp zeros or poles and triple degree-zero divisor on $\Gamma_0(3p) \backslash \mathcal{H}$, there exist a congruence subgroup $\Gamma \le \mathrm{SL}_2(\mathbb{Z})$ and a meromorphic modular function $h$ for $\Gamma$ satisfying $h^3 = f$ in a punctured neighborhood of every point of $\mathcal{H}$.
+\end{corollary}
+
+The remainder of the paper is organized as follows. Section~2 proves global cube-root extraction on $\mathcal{H}$ and Theorem~1.3. Section~3 establishes two-parabolic Whitehead generation of $\Gamma_0(M) / \Gamma(M)$ for squarefree $M$, analyzes $\Delta_3(3p)$, and proves Theorem~1.4 and Corollary~1.5. Section~4 proves the Hensel level-$9p$ isolation theorem and the Shapiro-lemma cocycle calculation yielding Theorem~1.6. Section~5 treats $X_0(6)$ and proves Theorem~1.7. Section~6 develops the geometry of $X_0(21)$ from first principles and proves Theorem~1.2 and Corollary~1.8. Section~7 summarizes the Lean 4 formalization.
+
+\section{Analytic Cube-Root Extraction and Unramified Normal Monodromy}
+
+\subsection{Global meromorphic cube roots on the upper half-plane}
+
+We extract meromorphic cube roots on $\mathcal{H}$ directly without invoking cohomology or logarithmic integration.
+
+\begin{proposition}
+Let $f : \mathbb{C} \to \mathbb{C}$ be meromorphic on $\mathcal{H}$ such that at every $z \in \mathcal{H}$, $\mathrm{ord}_z(f) \ne \infty$ and $\mathrm{ord}_z(f)$ is an integer multiple of $3$. Then there exists a meromorphic function $h : \mathbb{C} \to \mathbb{C}$ on $\mathcal{H}$ such that $\mathrm{ord}_z(h) \ne \infty$, $h$ is analytic wherever $\mathrm{ord}_z(h) \ge 0$, and $h(w)^3 = f(w)$ on a punctured neighborhood of $z$ for every $z \in \mathcal{H}$.
+\end{proposition}
+
+\begin{proof}[Proof]
+First, at any $z_0 \in \mathcal{H}$, write $\mathrm{ord}_{z_0}(f) = 3 k$ with $k \in \mathbb{Z}$. Then $f(w) = (w - z_0)^{3k} g(w)$ on a punctured neighborhood of $z_0$ for an analytic germ $g$ with $g(z_0) \ne 0$. On a small open disk $B(z_0, r) \subset \mathcal{H}$, the normalized ratio $v(w) = g(w)/g(z_0)$ lands in the slit plane $\mathbb{C} \setminus (-\infty, 0]$, so setting
+
+\begin{equation}\tag{2.1}
+h_{z_0}(w) = (w - z_0)^k \exp\left(\frac{\log g(z_0)}{3}\right) \exp\left(\frac{\log(g(w)/g(z_0))}{3}\right)
+\end{equation}
+
+(where $\log$ is the principal logarithm) gives a meromorphic cube root of $f$ on $B(z_0, r)$. Second, on any connected open set $U \subset \mathcal{H}$, two meromorphic cube roots $g_1, g_2$ of $f$ differ on punctured neighborhoods by a single constant cube root of unity $\zeta \in \mu_3 = \{u \in \mathbb{C} : u^3 = 1\}$: locally near each $u \in U$, factoring out $(w - u)^k$ gives a continuous $\mu_3$-valued ratio, which is locally constant because distinct elements of $\mu_3$ satisfy $|\zeta_1 - \zeta_2| \ge \sqrt{3} > 1$, and connectedness of $U$ forces constancy.
+
+Third, on any bounded open rectangle $R = (a, b) \times (c, d)$ with $0 < c < d$, we construct a meromorphic cube root of $f$ by bisection descent: assuming none exists, bisecting $R$ horizontally and vertically splits $R$ into four slightly overlapping subrectangles; if all four carried cube roots, matching the constant $\mu_3$-ratios sequentially on the connected pairwise overlaps (and noting that the last two overlaps intersect, so the third and fourth adjustments agree automatically) would glue them to a cube root on $R$. Hence at least one subrectangle admits no cube root, and nested compactness selects a point $z_* \in \overline{R} \subset \mathcal{H}$ whose local cube root disk (2.1) contains a sufficiently fine subrectangle, a contradiction.
+
+Finally, exhaust $\mathcal{H}$ by the nested open rectangles $R_n = (-(n+1), n+1) \times (1/(n+2), n+2)$ for $n \ge 0$, choose a cube root $h_n$ on $R_n$, rescale $h_n$ inductively by a constant in $\mu_3$ so that $h_{n+1}$ agrees with $h_n$ on punctured neighborhoods throughout $R_n$, and at each $z \in \mathcal{H}$ replace the glued function by its punctured limit whenever that limit exists (and $0$ at poles). The resulting $h$ is analytic at every point with $\mathrm{ord}_z(h) \ge 0$ and satisfies $h^3 = f$ on punctured neighborhoods throughout $\mathcal{H}$.
+\end{proof}
+
+\subsection{Cusp limits and proof of Theorem 1.3}
+
+\begin{lemma}[Cusp limit of a cube root]
+Let $h$ be a meromorphic cube root of $f$ on $\mathcal{H}$ that is analytic wherever $\mathrm{ord}_z(h) \ge 0$. If $\sigma \in \mathrm{SL}_2(\mathbb{Z})$ and $f(\sigma \cdot z) \to c \in \mathbb{C} \setminus \{0\}$ as $\mathrm{Im}(z) \to +\infty$, then there exists $d \in \mathbb{C} \setminus \{0\}$ with $d^3 = c$ such that $h(\sigma \cdot z) \to d$ as $\mathrm{Im}(z) \to +\infty$.
+\end{lemma}
+
+\begin{proof}[Proof]
+For $\mathrm{Im}(z) > B$ sufficiently large, $|f(\sigma \cdot z) - c| \le |c|/2$, so $f(\sigma \cdot z)$ is finite and nonzero; since $3\,\mathrm{ord}_{\sigma \cdot z}(h) = \mathrm{ord}_{\sigma \cdot z}(f) = 0$, $h$ is analytic at $\sigma \cdot z$ and $h(\sigma \cdot z)^3 = f(\sigma \cdot z)$ pointwise on $\{z : \mathrm{Im}(z) > B\}$. Thus $h(\sigma \cdot z)^3 / c$ lies in the closed disk $\{w \in \mathbb{C} : |w - 1| \le 1/2\}$, contained in $\mathbb{C} \setminus (-\infty, 0]$, so
+
+\begin{equation}\tag{2.2}
+\widetilde{g}(z) = \exp\left(\frac{\log c}{3}\right) \exp\left(\frac{\log(h(\sigma \cdot z)^3 / c)}{3}\right)
+\end{equation}
+
+is continuous and nonvanishing on $\{z : \mathrm{Im}(z) > B\}$ with $\widetilde{g}(z)^3 = h(\sigma \cdot z)^3$ and $\widetilde{g}(z) \to \exp((\log c)/3)$ as $\mathrm{Im}(z) \to +\infty$. By convexity of $\{z : \mathrm{Im}(z) > B\}$ and discreteness of $\mu_3$, the continuous ratio $h(\sigma \cdot z)/\widetilde{g}(z) \in \mu_3$ is a single constant $\zeta \in \mu_3$, so $h(\sigma \cdot z) \to d = \zeta \exp((\log c)/3) \ne 0$ with $d^3 = c$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~1.3]
+Let $f$ satisfy the hypotheses of Theorem~1.3 for $\Gamma$. By (1.3), $3 \mid \mathrm{ord}_z(f)$ everywhere on $\mathcal{H}$, so Proposition~2.1 yields a global meromorphic cube root $h$ of $f$ on $\mathcal{H}$, analytic wherever $\mathrm{ord}_z(h) \ge 0$. For each $\gamma \in \Gamma$, $h \circ \gamma$ is again a meromorphic cube root of $f \circ \gamma = f$, so connectedness of $\mathcal{H}$ yields a unique $\chi(\gamma) \in \mu_3$ such that $h(\gamma \cdot z) = \chi(\gamma) h(z)$ on punctured neighborhoods. Uniqueness makes $\chi : \Gamma \to \mu_3$ a group homomorphism, so $H = \ker(\chi) \trianglelefteq \Gamma$ is normal and $\Gamma / H \hookrightarrow \mu_3$ has order $1$ or $3$. Since $(-I_2) \cdot z = z$, we have $\chi(-I_2) = 1$, so $-I_2 \in H$. By Lemma~2.2, $h$ has finite nonzero limits at all cusps (hence also satisfies meromorphic cusp growth), so $h$ is a meromorphic modular function for $H$ with no cusp zeros or poles.
+
+\emph{Parabolic elements.} Every parabolic $\gamma \in \Gamma$ satisfies $\gamma = \pm \sigma T^k \sigma^{-1}$ for some $\sigma \in \mathrm{SL}_2(\mathbb{Z})$ and $k \in \mathbb{Z} \setminus \{0\}$, where $T = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$. Since $-I_2 \in H$, we may replace $\gamma$ by $-\gamma$ if needed and assume $\gamma = \sigma T^k \sigma^{-1}$. By Lemma~2.2, $h(\sigma \cdot z) \to d \ne 0$ as $\mathrm{Im}(z) \to +\infty$. Translating $z \mapsto z + k$ preserves $\mathrm{Im}(z) \to +\infty$, so
+
+\[
+\chi(\gamma) d = \lim_{\mathrm{Im}(z) \to +\infty} \chi(\gamma) h(\sigma \cdot z) = \lim_{\mathrm{Im}(z) \to +\infty} h(\gamma \sigma \cdot z) = \lim_{\mathrm{Im}(z) \to +\infty} h(\sigma \cdot (z + k)) = d,
+\]
+
+whence $\chi(\gamma) = 1$ since $d \ne 0$.
+
+\emph{Elliptic elements.} Let $\gamma \in \Gamma$ be elliptic. Since $\Gamma$ contains no element of trace $0$, we have $\mathrm{tr}(\gamma) = \pm 1$. Replacing $\gamma$ by $-\gamma \in \gamma H$ if necessary, assume $\mathrm{tr}(\gamma) = -1$; then $\gamma^3 = I_2$ and $\gamma$ fixes a unique point $z_0 \in \mathcal{H}$, where the derivative of $w \mapsto \gamma \cdot w$ is the primitive cube root of unity $\alpha = (c z_0 + d)^{-2}$ ($\alpha^3 = 1$, $\alpha \ne 1$). Because $\Gamma$ has no trace-$0$ element and the $\mathrm{SL}_2(\mathbb{Z})$-stabilizer of $z_0$ has order $6$, the reduced stabilizer order is $e_\Gamma(z_0) = 3$. Therefore (1.3) gives $\mathrm{ord}_{z_0}(f) = 9 m$ with $m = D(\Gamma z_0) \in \mathbb{Z}$, and hence $\mathrm{ord}_{z_0}(h) = 3 m$. Writing $h(w) = (w - z_0)^{3m} g(w)$ near $z_0$ with $g$ analytic and $g(z_0) \ne 0$, substituting $\gamma \cdot w$ and dividing by $(w - z_0)^{3m}$ yields
+
+\begin{equation}\tag{2.3}
+\chi(\gamma)\, g(w) = \left(\frac{\gamma \cdot w - z_0}{w - z_0}\right)^{3m} g(\gamma \cdot w).
+\end{equation}
+
+Sending $w \to z_0$, the difference quotient tends to $\alpha$, so $\chi(\gamma) g(z_0) = (\alpha^3)^m g(z_0) = g(z_0)$, forcing $\chi(\gamma) = 1$ because $g(z_0) \ne 0$. Thus $H$ is unramified in $\Gamma$.
+
+Finally, if $h'$ is any meromorphic cube root of $f$ invariant under $\Gamma' \le \Gamma$, then $h' = \zeta h$ on punctured neighborhoods for a constant $\zeta \in \mu_3$, so $\chi(\gamma) = 1$ for all $\gamma \in \Gamma'$, that is, $\Gamma' \le H$.
+\end{proof}
+
+\section{Two-Parabolic Whitehead Generation, the Shimura Subgroup, and the Congruence Trichotomy}
+
+\subsection{Two-parabolic Whitehead generation of \texorpdfstring{$\Gamma_1(M) / \Gamma(M)$}{Gamma1(M)/Gamma(M)}}
+
+The key group-theoretic tool that eliminates all ramified prime factors from the congruence level of an unramified character is the following elementary generation theorem for arbitrary squarefree levels $M$. Put $P_M = S T^{-M} S^{-1} = \begin{pmatrix} 1 & 0 \\ M & 1 \end{pmatrix} \in \Gamma_0(M)$, where $S = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$.
+
+\begin{theorem}[Two-parabolic generation]
+Let $M \ge 1$ be a squarefree integer, and let $N \ge 1$ be any integer. Consider the subgroup $K_N \le \Gamma_0(N)$ generated by the two parabolic matrices $T$ and $P_N$.
+
+(a) For every prime power $q^e$ with $q$ prime:
+\begin{itemize}
+\item if $q \nmid N$, then for every $\gamma \in \mathrm{SL}_2(\mathbb{Z})$ there exists $w \in K_N$ with $w \equiv \gamma \pmod{q^e}$;
+\item if $q \mid N$ and $q^2 \nmid N$, then for every $\gamma \in \Gamma_0(N)$ with $\gamma_{1,1} \equiv 1 \pmod{q^e}$ there exists $w \in K_N$ with $w \equiv \gamma \pmod{q^e}$.
+
+(b) For every integer $N \ge 1$ and every $\gamma \in \Gamma_1(M)$, one has $\gamma \in K_M \cdot (\Gamma(N) \cap \Gamma_0(M))$; in particular, taking $N = M$ yields $\Gamma_1(M) = K_M \cdot \Gamma(M)$.
+\end{itemize}
+\end{theorem}
+
+\begin{proof}[Proof]
+When $q \nmid N$, select $s \in \mathbb{Z}$ with $N s \equiv 1 \pmod{q^e}$; then $U = T$ and $L = P_N^s$ reduce modulo $q^e$ to the elementary transvections $E_{12}(1)$ and $E_{21}(1)$. Given $\gamma = \begin{pmatrix} a & b \\ c & d \end{pmatrix} \in \mathrm{SL}_2(\mathbb{Z})$, one of $c$ or $d$ is coprime to $q$; if $q \mid c$, replacing $\gamma$ by $L \gamma$ shifts $c \mapsto c + a$, which is coprime to $q$ because $a d - b c = 1$. With $c$ invertible modulo $q^e$, choose $x, y, z \in \mathbb{Z}$ with $x \equiv (a - 1) c^{-1}$, $y \equiv c$, $z \equiv (d - 1) c^{-1} \pmod{q^e}$; then $U^x L^y U^z \equiv \gamma \pmod{q^e}$ since $(1 + x y)(1 + y z) - x z y = 1 + y(x + z + x y z) \equiv a d \pmod{q^e}$ and $b \equiv (a d - 1) c^{-1} \pmod{q^e}$.
+
+When $q \mid N$ and $q^2 \nmid N$, write $N = q m$ with $\gcd(m, q) = 1$, choose $s$ with $m s \equiv 1 \pmod{q^e}$, so $L = P_N^s \equiv E_{21}(q) \pmod{q^e}$. For $\gamma \in \Gamma_0(N)$ with $d \equiv 1 \pmod{q^e}$, we have $c = q c_0$ and $a \equiv (1 + b c) d^{-1} \equiv 1 + q b c_0 \pmod{q^e}$, so $U^b L^{c_0} \equiv \begin{pmatrix} 1 + q b c_0 & b \\ q c_0 & 1 \end{pmatrix} \equiv \gamma \pmod{q^e}$ directly.
+
+For part (b), factor any modulus $R = \prod_i q_i^{e_i}$ with pairwise coprime prime powers and use the Chinese remainder theorem on the exponents of $T$ and $P_M$ to lift each local word $w_i \in K_M$ to a word $\widetilde{w}_i \in K_M$ satisfying $\widetilde{w}_i \equiv w_i \pmod{q_i^{e_i}}$ and $\widetilde{w}_i \equiv I_2 \pmod{R / q_i^{e_i}}$; their product lies in $K_M$ and matches $\gamma$ modulo $R$. Taking $R = M$ gives $\Gamma_1(M) = K_M \cdot \Gamma(M)$.
+\end{proof}
+
+\subsection{The Shimura cubic subgroup and proof of Theorem 1.4}
+
+Let $p \ne 3$ be a prime and let $H \trianglelefteq \Gamma_0(3p)$ be an unramified normal index-$3$ congruence subgroup, so $\Gamma(N) \le H$ for some $N \ge 1$ and $H = \ker(\phi)$ for a surjective homomorphism $\phi : \Gamma_0(3p) \to \mathbb{Z}/3\mathbb{Z}$. Put $R = 3 p N$ and factor $R = 3^a p^b R'$ with $\gcd(R', 3p) = 1$.
+
+\emph{Step 1: Descent from $\Gamma(N)$ to $\Gamma_1(3p)$.} Because $H$ is unramified, $T \in H$ and $P_{3p} \in H$, so $K_{3p} \le H$. Given any $\gamma \in \Gamma_0(3p)$ with $\gamma_{1,1} \equiv 1 \pmod{3p}$, apply Theorem~3.1(a) simultaneously to all prime powers dividing $R'$ (none of which divide $3p$) to eliminate the $R'$-component via $K_{3p}$. At the prime $3$, any element $u \equiv 1 \pmod 3$ satisfies $u \equiv v^3 \pmod{3^a}$ for some unit $v$ when $u \equiv 1 \pmod 9$; even better, for $u = \gamma_{1,1}$ we have $u \equiv \pm 1 \pmod 3$, and since $-I_2 \in H$ we reduce to $u = 1 + 3 k$. Because $H$ contains \emph{all} parabolic elements of $\Gamma_0(3p)$, including $P_{3p}$ and its $\Gamma_0(3p)$-conjugates, observe that for every $t \in \mathbb{Z}$ the conjugate matrix
+
+\begin{equation}\tag{3.1}
+\pi_t = \begin{pmatrix} 1 - 3 p t & -3 p t^2 \\ 3 p & 1 + 3 p t \end{pmatrix} = \begin{pmatrix} 1 & -t \\ 0 & 1 \end{pmatrix} P_{3p} \begin{pmatrix} 1 & t \\ 0 & 1 \end{pmatrix} \in \Gamma_0(3p)
+\end{equation}
+
+has trace $2$ and is non-scalar, hence is parabolic and satisfies $\phi(\pi_t) = 0$. Since $\gcd(p, 3) = 1$, choosing $t$ gives a matrix in $H$ with lower-right entry $1 + 3 p t \equiv \gamma_{1,1} \pmod{3^a}$ (and congruent to $I_2$ modulo $p^b R'$ after multiplying by an appropriate word or raising to cubes for the $1 + 9 \mathbb{Z}$ factor). Similarly, at the prime $p$, every unit $1 + p k \in (\mathbb{Z}/p^b\mathbb{Z})^{\times}$ is a \emph{cube} modulo $p^b$ as long as we normalize modulo $p$: the kernel of $(\mathbb{Z}/p^b\mathbb{Z})^{\times} \to (\mathbb{Z}/p\mathbb{Z})^{\times}$ has order $p^{b-1}$, which is coprime to $3$ because $p \ne 3$, so for any $\gamma_{1,1} \equiv 1 \pmod p$ we can pick a diagonal lift $\delta \in \Gamma_0(3p)$ with $\delta^3 \equiv \mathrm{diag}(\gamma_{1,1}^{-1}, \gamma_{1,1}) \pmod{p^b}$ and $\delta \equiv I_2 \pmod{3^a R'}$; since $\phi(\delta^3) = 3 \phi(\delta) = 0$, $\delta^3 \in H$. After canceling the diagonal entries modulo $3^a$ and $p^b$, Theorem~3.1(a) supplies $w \in K_{3p} \le H$ matching the remaining matrix modulo $3^a p^b R' = R$, so the cofactor lies in $\Gamma(R) \le \Gamma(N) \le H$. Hence $\phi(\gamma) = 0$ whenever $\gamma_{1,1} \equiv 1 \pmod p$ (using $-I_2 \in H$ to adjust $\gamma_{1,1} \bmod 3$ to $1$).
+
+\emph{Step 2: Identification with $\Delta_3(3p)$ and the $p \equiv 1 \pmod 9$ criterion.} By Step 1, $\phi$ factors through the surjective homomorphism $\Gamma_0(3p) \to (\mathbb{Z}/p\mathbb{Z})^{\times}$, $\gamma \mapsto \gamma_{1,1} \bmod p$, to a surjective homomorphism $\bar{\phi} : (\mathbb{Z}/p\mathbb{Z})^{\times} \to \mathbb{Z}/3\mathbb{Z}$. Because $(\mathbb{Z}/p\mathbb{Z})^{\times}$ is cyclic of order $p - 1$, such a $\bar{\phi}$ exists if and only if $3 \mid (p - 1)$, i.e., $p \equiv 1 \pmod 3$, in which case its unique index-$3$ subgroup is the subgroup of cubes $\{u \in (\mathbb{Z}/p\mathbb{Z})^{\times} : u^{(p-1)/3} = 1\}$; hence $H = \Delta_3(3p)$ uniquely.
+
+\begin{lemma}
+Let $p$ be a prime with $p \equiv 1 \pmod 3$. Then $\Delta_3(3p)$ is a normal index-$3$ congruence subgroup of $\Gamma_0(3p)$ (containing $\Gamma(3p)$, $-I_2$, and all parabolic elements of $\Gamma_0(3p)$), and $\Delta_3(3p)$ is unramified in $\Gamma_0(3p)$ if and only if $p \equiv 1 \pmod 9$.
+\end{lemma}
+
+\begin{proof}[Proof]
+Normality, index $3$, and $\Gamma(3p) \le \Delta_3(3p)$ follow immediately from the surjectivity of $\gamma \mapsto \gamma_{1,1} \bmod p$ and $|(\mathbb{Z}/p\mathbb{Z})^{\times}| = p - 1 \equiv 0 \pmod 3$. Since $p$ is odd, $(p - 1)/3$ is even, so $(-1)^{(p-1)/3} = 1$ and $-I_2 \in \Delta_3(3p)$. For any parabolic $\gamma \in \Gamma_0(3p)$, $\gamma_{0,0} + \gamma_{1,1} = \pm 2$ and $\gamma_{0,0} \gamma_{1,1} \equiv 1 \pmod p$, giving $(\gamma_{1,1} \mp 1)^2 \equiv 0 \pmod p$, hence $\gamma_{1,1} \equiv \pm 1 \pmod p$ and $\gamma_{1,1}^{(p-1)/3} = 1$.
+
+For any elliptic $\gamma \in \Gamma_0(3p)$, $\gamma_{0,0} + \gamma_{1,1} = \pm 1$ and $\gamma_{0,0} \gamma_{1,1} \equiv 1 \pmod p$, so $\pm \gamma_{1,1}$ is a primitive cube root of unity $\omega$ in $(\mathbb{Z}/p\mathbb{Z})^{\times}$ (satisfying $\omega^2 + \omega + 1 = 0$ and $\mathrm{ord}(\omega) = 3$). If $p \equiv 1 \pmod 9$, then $3 \mid (p - 1)/3$, so $\gamma_{1,1}^{(p-1)/3} = (\pm 1)^{(p-1)/3} \omega^{(p-1)/3} = 1$ and every elliptic element belongs to $\Delta_3(3p)$. Conversely, pick an element $\omega \in (\mathbb{Z}/p\mathbb{Z})^{\times}$ of order $3$, lift $\omega$ by the Chinese remainder theorem to $d \in \mathbb{Z}$ with $d \equiv 1 \pmod 3$ and $d \equiv \omega \pmod p$; then $3 \mid (d^2 + d + 1)$ and $p \mid (d^2 + d + 1)$, so $d^2 + d + 1 = 3 p b$ for some $b \in \mathbb{Z}$ and
+
+\begin{equation}\tag{3.2}
+\gamma_{\mathrm{ell}} = \begin{pmatrix} -(d + 1) & -b \\ 3 p & d \end{pmatrix} \in \Gamma_0(3p)
+\end{equation}
+
+has determinant $1$ and trace $-1$, hence is elliptic. If $\Delta_3(3p)$ is unramified, then $\gamma_{\mathrm{ell}} \in \Delta_3(3p)$, giving $\omega^{(p-1)/3} = 1$, hence $3 \mid (p - 1)/3$ and $p \equiv 1 \pmod 9$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~1.4 and Corollary~1.5]
+Combining Steps 1--2 with Lemma~3.2 proves Theorem~1.4(a). For Theorem~1.4(b), the reverse implication is immediate since $\Gamma_0(3p)$ and $\Delta_3(3p)$ are congruence subgroups containing $\Gamma(3p)$. Conversely, suppose $h_0$ is a meromorphic cube root of $f$ modular for some congruence subgroup $\Gamma \le \mathrm{SL}_2(\mathbb{Z})$, say $\Gamma(N) \le \Gamma$. Let $(H, h)$ be given by Theorem~1.3 for $\Gamma_0(3p)$ and $f$. The intersection $\Gamma' = \Gamma \cap \Gamma_0(3p)$ is a subgroup of $\Gamma_0(3p)$ containing $\Gamma(3 p N)$, and $h_0$ is modular for $\Gamma'$, so Theorem~1.3 gives $\Gamma(3 p N) \le \Gamma' \le H$; hence $H$ is congruence. If $H = \Gamma_0(3p)$, then $h$ is modular for $\Gamma_0(3p)$. Otherwise $[\Gamma_0(3p) : H] = 3$, and since $H$ is normal, unramified, and congruence, Theorem~1.4(a) forces $p \equiv 1 \pmod 9$ and $H = \Delta_3(3p)$, so $h$ is modular for $\Delta_3(3p)$.
+
+For Corollary~1.5, let $h_0$ be modular for $\Gamma_0(9p)$ with $h_0^3 = f$, and let $(H, h)$ be given by Theorem~1.3. Then $\Gamma_0(9p) \le H \le \Gamma_0(3p)$. We cannot have $H = \Delta_3(3p)$ even when $p \equiv 1 \pmod 9$: choosing a primitive root $g \in (\mathbb{Z}/p\mathbb{Z})^{\times}$ and lifting it to $d \in \mathbb{Z}$ with $\gcd(d, 9p) = 1$, B\'ezout's identity gives $a, b \in \mathbb{Z}$ with $a d - 9 p b = 1$, so $\begin{pmatrix} a & b \\ 9 p & d \end{pmatrix} \in \Gamma_0(9p) \setminus \Delta_3(3p)$ because $g^{(p-1)/3} \ne 1$. Since $H$ is congruence (it contains $\Gamma(9p)$) and unramified, Theorem~1.4(a) forbids $[\Gamma_0(3p) : H] = 3$, forcing $H = \Gamma_0(3p)$.
+\end{proof}
+
+\section{Exact Normal Index-3 Subgroup Counts via Hensel Isolation and Shapiro Cocycles}
+
+Throughout this section $p \ne 3$ is a prime and $\mathbb{F}_3 = \mathbb{Z}/3\mathbb{Z}$. For any group $G$, normal index-$3$ subgroups $H \trianglelefteq G$ are in $1$-to-$2$ correspondence with nonzero homomorphisms $\phi : G \to \mathbb{F}_3$ (each kernel being cut out by the two inverse characters $\pm \phi$). Consequently, if a subspace $V \le \mathrm{Hom}(G, \mathbb{F}_3)$ is closed under negation (automatically) and has $\dim_{\mathbb{F}_3} V = d$, the number of normal index-$3$ subgroups with defining character in $V$ is $(3^d - 1)/2$.
+
+\subsection{Congruence normal index-3 subgroups: level \texorpdfstring{$9p$}{9p} descent}
+
+To establish Theorem~1.6(b), let $\phi : \Gamma_0(3p) \to \mathbb{F}_3$ be any homomorphism (ramified or not) with $\Gamma(N) \le \ker(\phi)$ for some $N \ge 1$. Write $9 p N = 3^a p^b R'$ with $a \ge 2$, $b \ge 1$, and $\gcd(R', 3p) = 1$.
+
+\begin{proposition}[Congruence level-$9p$ bound]
+Every congruence character $\phi : \Gamma_0(3p) \to \mathbb{F}_3$ vanishes on $\Gamma(9p)$ and factors through the homomorphism
+
+\begin{equation}\tag{4.1}
+\begin{gathered}
+\Lambda_p : \Gamma_0(3p) \to \mathbb{F}_3^2 \times \bigl((\mathbb{Z}/p\mathbb{Z})^{\times} / ((\mathbb{Z}/p\mathbb{Z})^{\times})^3\bigr), \\[3pt]
+\gamma \mapsto \bigl(a b \bmod 3,\; a (c / 3) \bmod 3,\; d \bmod p\bigr),
+\end{gathered}
+\end{equation}
+
+for $\gamma = \begin{pmatrix} a & b \\ c & d \end{pmatrix} \in \Gamma_0(3p)$. Moreover, $\Lambda_p$ is surjective, and $\ker(\Lambda_p)$ kills every $\mathbb{F}_3$-character of $\Gamma_0(3p)/\Gamma(9p)$.
+\end{proposition}
+
+\begin{proof}[Proof]
+First verify that $\lambda_9(\gamma) = (a b \bmod 3, a (c/3) \bmod 3) \in \mathbb{F}_3^2$ is a homomorphism on $\Gamma_0(3p)$: for $\gamma_1, \gamma_2 \in \Gamma_0(3p)$, $a_i d_i \equiv 1 \pmod 3$ (so $a_i^2 \equiv 1$ and $d_i \equiv a_i \pmod 3$) and $c_i = 3 k_i$, whence $(a_1 a_2 + 3 b_1 k_2)(a_1 b_2 + b_1 d_2) \equiv a_1^2 a_2 b_2 + a_1 a_2 b_1 d_2 \equiv a_2 b_2 + a_1 b_1 \pmod 3$, and similarly for the lower coordinate using $d_1 a_2 \equiv a_1 a_2 \pmod 3$.
+
+Next, let $\gamma \in \Gamma(9p)$. Using Chinese remainder isolation in $\Gamma_0(3p)$, factor $\gamma$ modulo $3^a p^b R'$ into three components:
+
+\begin{enumerate}
+\item On $R'$ (coprime to $3p$), lift $T$ and $P_{3p}$ to elements $T_{R'}, P_{R'} \in \Gamma_0(3p)$ congruent to $I_2$ modulo $3^a p^b$; for any prime $q \mid R'$, if $q \ne 2$, choose a unit $u$ with $u^2 - 1$ invertible modulo $q^e$ so the diagonal matrix $D_u = \mathrm{diag}(u, u^{-1})$ satisfies $[D_u, E_{12}(x)] = E_{12}((u^2 - 1) x)$, making every upper and lower transvection a commutator (killed by $\phi$); for $q = 2$, $E_{12}(3 x) = E_{12}(x)^3$ is a cube (killed by $\phi$) because $3$ is invertible modulo $2^e$. Hence Theorem~3.1(a) kills the entire $R'$-component.
+\item On $p^b$ ($p \ne 3$), $\gamma \equiv I_2 \pmod p$ implies $\gamma_{1,1} \equiv v^3 \pmod{p^b}$ (as $3 \nmid p^{b-1}$), and $E_{12}(x) = E_{12}(3^{-1} x)^3$, $E_{21}(p y) = E_{21}(3^{-1} p y)^3$ are cubes modulo $p^b$ (since $3$ is invertible modulo $p^b$), so cubes kill the entire $\ker(\Gamma_0(3p) \to \mathrm{SL}_2(\mathbb{Z}/p\mathbb{Z}))$-component.
+\item On $3^a$ ($a \ge 2$), $\gamma \equiv I_2 \pmod 9$: every unit $1 + 9 k$ is a $3$-adic cube modulo $3^a$ (by Hensel induction: $(1 + 3^j k)^3 \equiv 1 + 3^{j+1} k \pmod{3^{j+2}}$ for $j \ge 1$), while $E_{12}(9 x) = (E_{12}(3 x))^3$ and $E_{21}(9 y) = (E_{21}(3 y))^3$ are cubes of $9$-congruence-safe elements in $\Gamma_0(3p)$ (isolated to $I_2 \bmod p^b R'$). Hence $\phi(\gamma) = 0$, proving $\Gamma(9p) \le \ker(\phi)$.
+\end{enumerate}
+
+Now work in $\Gamma_0(3p) / \Gamma(9p)$ and let $\gamma \in \Gamma_0(3p)$ have $\lambda_9(\gamma) = (0, 0)$ and $\gamma_{1,1} \equiv 1 \pmod p$. Since $-I_2$ has order $2$ and $\phi(-I_2) = 0$, we may assume $\gamma_{0,0} \equiv 1 \pmod 3$, so $3 \mid \gamma_{0,1}$ and $9 \mid \gamma_{1,0}$ and $\gamma_{0,0} = 1 + 3 k_a$, $\gamma_{0,1} = 3 k_b$. Isolate $U_9 \equiv E_{12}(1) \pmod 9$ and $V_9 \equiv E_{21}(3) \pmod 9$ in $\Gamma_0(3p)$ (both $\equiv I_2 \pmod p$). A direct modulo-$9$ multiplication gives
+
+\begin{equation}\tag{4.2}
+U_9 V_9 U_9^{-1} V_9^{-1} U_9^3 \equiv \begin{pmatrix} 4 & 0 \\ 0 & 7 \end{pmatrix} \pmod 9, \qquad U_9^3 \equiv \begin{pmatrix} 1 & 3 \\ 0 & 1 \end{pmatrix} \pmod 9,
+\end{equation}
+
+and the left matrix in (4.2) is a commutator times a cube, so $\phi$ kills both matrices in (4.2) as well as $V_9^3 \equiv I_2 \pmod 9$. Multiplying $(U_9 V_9 U_9^{-1} V_9^{-1} U_9^3)^{k_a} U_9^{3 k_b (1 - 3 k_a)}$ matches $\gamma$ modulo $9$ (and is $I_2 \bmod p$), while on the modulo-$p$ side $\gamma_{1,1} \equiv 1 \pmod p$ leaves an upper-triangular unipotent matrix which is a cube modulo $p$ (and $I_2 \bmod 9$). Hence $\phi(\gamma) = 0$.
+
+Therefore the congruence subspace $V_{\mathrm{cong}} \le \mathrm{Hom}(\Gamma_0(3p), \mathbb{F}_3)$ has dimension $2$ when $p \equiv 2 \pmod 3$ (spanned by the two coordinates of $\lambda_9$, separated by $T$ and $P_{3p}$) and dimension $3$ when $p \equiv 1 \pmod 3$ (spanned by $\lambda_9$ and the cubic-residue character modulo $p$), giving $(3^2 - 1)/2 = 4$ and $(3^3 - 1)/2 = 13$ congruence normal index-$3$ subgroups respectively. Note that $\Gamma_0(9p)$ is the kernel of the second coordinate $a(c/3) \bmod 3$ of $\lambda_9$ (hence always normal of index $3$), and $P_{3p} \in \Gamma_0(3p) \setminus \Gamma_0(9p)$ has $a(c/3) = p \not\equiv 0 \pmod 3$, so $\Gamma_0(9p)$ is always ramified. This proves Theorem~1.6(b).
+\end{proof}
+
+\subsection{Free-product structure of \texorpdfstring{$\mathrm{PSL}_2(\mathbb{Z})$}{PSL2(Z)} and Shapiro cocycles}
+
+\begin{proof}[Proof of Theorem~1.6(a), (c), and (d)]
+To prove Theorem~1.6(a), (c), and (d) without appealing to unformalized topology or Riemann surface homology, we compute $\mathrm{Hom}(\Gamma_0(3p), \mathbb{F}_3)$ directly from the free-product decomposition $\mathrm{PSL}_2(\mathbb{Z}) \cong (\mathbb{Z}/2\mathbb{Z}) * (\mathbb{Z}/3\mathbb{Z})$ generated by the images of $S = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$ ($S^2 = -I_2$) and $V = T S = \begin{pmatrix} 1 & -1 \\ 1 & 0 \end{pmatrix}$ ($V^3 = -I_2$, with $V S = -T$).
+
+\emph{Ping-pong freeness.} Representing alternating reduced words in $\{S, V, V^2\}$ inductively, we show that every nonempty reduced word acts nontrivially on irrational real numbers by Klein ping-pong between $(-\infty, 0)$ and $(0, +\infty)$: $S$ maps $(0, +\infty)$ into $(-\infty, 0)$, while $V$ maps $(-\infty, 0)$ into $(1, +\infty) \subset (0, +\infty)$ and $V^2$ maps $(-\infty, 0)$ into $(0, 1) \subset (0, +\infty)$, separating the images at $\sqrt{2}$ and related quadratic irrationals. Since $S$ and $V$ generate $\mathrm{SL}_2(\mathbb{Z}) / \{\pm I_2\}$, any pair of elements $(g_S, g_V)$ in a target group $Q$ satisfying $g_S^2 = 1$ and $g_V^3 = 1$ extends uniquely to a homomorphism $\mathrm{SL}_2(\mathbb{Z}) \to Q$ vanishing on $-I_2$.
+
+\emph{Shapiro's lemma on the coset space $X_{3p}$.} Identify the right coset space $\Gamma_0(3p) \backslash \mathrm{SL}_2(\mathbb{Z})$ with $X_{3p} = \mathbb{P}^1(\mathbb{F}_3) \times \mathbb{P}^1(\mathbb{F}_p)$ of cardinality $N_p = 4(p + 1)$, with basepoint $x_0 = (\infty, \infty)$ whose stabilizer is precisely $\Gamma_0(3p)$. Form the semidirect product $\mathrm{Sym}(X_{3p}) \ltimes \mathbb{F}_3^{X_{3p}}$ with multiplication $(\pi_1, f_1)(\pi_2, f_2) = (\pi_1 \pi_2, x \mapsto f_1(x) + f_2(\pi_1(x)))$. Pairs $(f_S, f_V) \in \mathbb{F}_3^{X_{3p}} \times \mathbb{F}_3^{X_{3p}}$ such that $(\pi_S, f_S)^2 = 1$ and $(\pi_V, f_V)^3 = 1$ form the cocycle space
+
+\begin{equation}\tag{4.3}
+Z^1_p = \left\{(f_S, f_V) : f_S(x) + f_S(x \cdot S) = 0 \text{ and } f_V(x) + f_V(x \cdot V) + f_V(x \cdot V^2) = 0 \;\; \forall x \in X_{3p}\right\}.
+\end{equation}
+
+Each $(f_S, f_V) \in Z^1_p$ induces a homomorphism $\widetilde{\Phi}_{f_S, f_V} : \mathrm{SL}_2(\mathbb{Z}) \to \mathrm{Sym}(X_{3p}) \ltimes \mathbb{F}_3^{X_{3p}}$ whose restriction to $\Gamma_0(3p)$ evaluated at $x_0$ is a homomorphism $\mathrm{ev}(f_S, f_V) : \Gamma_0(3p) \to \mathbb{F}_3$. By constructing a Schreier transversal for $\Gamma_0(3p) \backslash \mathrm{SL}_2(\mathbb{Z})$ and checking cocycle coboundaries, $\mathrm{ev} : Z^1_p \to \mathrm{Hom}(\Gamma_0(3p), \mathbb{F}_3)$ is surjective with kernel the coboundary space
+
+\begin{equation}\tag{4.4}
+B^1_p = \left\{(x \mapsto h(x \cdot S) - h(x),\; x \mapsto h(x \cdot V) - h(x)) : h \in \mathbb{F}_3^{X_{3p}}\right\}.
+\end{equation}
+
+Since $\mathrm{SL}_2(\mathbb{Z})$ acts transitively on $X_{3p}$, $\ker(h \mapsto \delta h)$ consists of the constant functions ($\dim = 1$), giving $\dim_{\mathbb{F}_3} B^1_p = N_p - 1 = 4p + 3$.
+
+\emph{Exact dimension of $Z^1_p$.} Because $2$ is invertible in $\mathbb{F}_3$, the condition $f_S(x) + f_S(x \cdot S) = 0$ forces $f_S(x) = 0$ at every $S$-fixed point and leaves $1$ degree of freedom on each free $2$-cycle of $S$. Because $\mathrm{char}(\mathbb{F}_3) = 3$, the condition $f_V(x) + f_V(x \cdot V) + f_V(x \cdot V^2) = 0$ reduces to $3 f_V(x) = 0$ (which holds identically in $\mathbb{F}_3$, contributing $1$ degree of freedom) at each $V$-fixed point, and leaves $2$ degrees of freedom on each free $3$-cycle of $V$. Let $\nu_2$ and $\nu_3$ denote the numbers of fixed points of $S$ and $V$ on $X_{3p}$. Since $-1$ is not a square in $\mathbb{F}_3$, $S$ has no fixed point on $\mathbb{P}^1(\mathbb{F}_3)$, so $\nu_2 = 0$. On $\mathbb{P}^1(\mathbb{F}_3)$, the fixed-point equation $x^2 - x + 1 \equiv (x + 1)^2 \equiv 0 \pmod 3$ has the unique root $x = -1$, while on $\mathbb{P}^1(\mathbb{F}_p)$ the quadratic $x^2 - x + 1 = 0$ has $0$ roots if $p \equiv 2 \pmod 3$ and $2$ roots if $p \equiv 1 \pmod 3$; hence $\nu_3 = 0$ if $p \equiv 2 \pmod 3$ and $\nu_3 = 2$ if $p \equiv 1 \pmod 3$. Therefore
+
+\begin{equation}\tag{4.5}
+\dim_{\mathbb{F}_3} Z^1_p = \frac{N_p}{2} + \left(\nu_3 + \frac{2(N_p - \nu_3)}{3}\right) = \frac{7 N_p + 2 \nu_3}{6},
+\end{equation}
+
+and subtracting $\dim_{\mathbb{F}_3} B^1_p = N_p - 1$ gives
+
+\begin{equation}\tag{4.6}
+\dim_{\mathbb{F}_3} \mathrm{Hom}(\Gamma_0(3p), \mathbb{F}_3) = \frac{N_p + 2 \nu_3}{6} + 1 = \begin{cases} (2p + 5)/3 & \text{if } p \equiv 2 \pmod 3, \\ (2p + 7)/3 & \text{if } p \equiv 1 \pmod 3, \end{cases}
+\end{equation}
+
+which equals $2 g + 3 + \nu_3(p)$ in both cases (reflecting $2 g$ hyperbolic handle generators, $4$ parabolic cusp generators subject to one product relation, and $\nu_3(p)$ order-$3$ elliptic generators in the presentation of $\Gamma_0(3p) / \{\pm I_2\}$). Accordingly, the exact total number of normal index-$3$ subgroups of $\Gamma_0(3p)$ is
+
+\begin{equation}\tag{4.7}
+N_{\mathrm{all}}(p) = \frac{3^{2 g + 3 + \nu_3(p)} - 1}{2} = \begin{cases} (3^{(2p + 5)/3} - 1)/2 & \text{if } p \equiv 2 \pmod 3, \\ (3^{(2p + 7)/3} - 1)/2 & \text{if } p \equiv 1 \pmod 3. \end{cases}
+\end{equation}
+
+\emph{Unramified cocycles.} Every parabolic element of $\Gamma_0(3p)$ is conjugate in $\mathrm{SL}_2(\mathbb{Z})$ to $\pm T^k$ ($k \ne 0$), and $X_{3p}$ splits under $T$ into exactly $4$ orbits (the $4$ cusps of $X_0(3p)$, of widths $1, 3, p, 3p$). Every elliptic element of $\Gamma_0(3p)$ has trace $\pm 1$ and is conjugate in $\mathrm{SL}_2(\mathbb{Z})$ to $\pm V^{\pm 1}$, corresponding to the $\nu_3(p)$ fixed points of $V$ on $X_{3p}$. Hence $\ker(\mathrm{ev}(f_S, f_V))$ is unramified in $\Gamma_0(3p)$ if and only if $(f_S, f_V)$ lies in the subspace $Z^1_{p,\mathrm{unr}} \le Z^1_p$ where:
+
+\begin{itemize}
+\item $f_V(x) = 0$ at each of the $\nu_3(p)$ fixed points of $V$, and
+\item the cycle sum $\sum_{y \in x \cdot \langle T \rangle} \tau(y) = 0$ vanishes on each of the $4$ orbits of $T$, where $\tau(y) = f_V(y) + f_S(y \cdot V)$ is the $T$-cocycle value determined by $T = -V S$.
+\end{itemize}
+
+The sum of the four $T$-orbit sums equals $\sum_{x \in X_{3p}} f_S(x) + \sum_{x \in X_{3p}} f_V(x) = 0$ identically on $Z^1_p$ (by partitioning $X_{3p}$ into $S$-orbits and $V$-orbits, once $f_V = 0$ on $V$-fixed points), while the remaining $3 + \nu_3(p)$ linear functionals are linearly independent on $Z^1_p$ and vanish on $B^1_p$. Therefore
+
+\begin{equation}\tag{4.8}
+\dim_{\mathbb{F}_3}(Z^1_{p,\mathrm{unr}} / B^1_p) = (2 g + 3 + \nu_3(p)) - (3 + \nu_3(p)) = 2 g,
+\end{equation}
+
+giving exactly $(3^{2g} - 1)/2$ unramified normal index-$3$ subgroups for every prime $p \ne 3$. Subtracting the unique congruence subgroup from Theorem~1.4(a) (present if and only if $p \equiv 1 \pmod 9$) yields (1.10). When $p \ge 5$, one has $g \ge 1$, so $(3^{2g} - 1)/2 \ge 4$; moreover, when $p \equiv 1 \pmod 9$, $p \ge 19$ and $g \ge 5$, so $(3^{2g} - 1)/2 - 1 \ge 29523 \ge 4$, proving $N_{\mathrm{unr}}^{\mathrm{nc}}(p) \ge 4$ for every prime $p \ge 5$.
+\end{proof}
+
+\section{The Genus-Zero Case \texorpdfstring{$X_0(6)$}{X0(6)}: Affirmative Theorem and Cusp-Supported Noncongruence Cube Root}
+
+Among primes $p \ne 3$, the formula (1.9) yields $g(X_0(3p)) = 0$ if and only if $p = 2$.
+
+\begin{proof}[Proof of Theorem~1.7(a)]
+Let $f$ be a meromorphic modular function on $\Gamma_0(6)$ with no cusp zeros or poles and triple degree-zero divisor. By Theorem~1.3, $f$ admits a cusp-nonvanishing meromorphic cube root $h$ modular for an unramified normal subgroup $H \trianglelefteq \Gamma_0(6)$ with either $H = \Gamma_0(6)$ or $[\Gamma_0(6) : H] = 3$. By Theorem~1.6(c), the number of unramified normal index-$3$ subgroups of $\Gamma_0(6)$ is $(3^0 - 1)/2 = 0$, so $H = \Gamma_0(6)$.
+\end{proof}
+
+\subsection{Farey invariance verification and cusp analysis of \texorpdfstring{$u_6$}{u6}}
+
+To prove Theorem~1.7(b) (and similarly the $\Gamma_0(21)$-invariance of $B$ and $C$ in Section~6) from first principles using only the two fundamental transformation laws of the Dedekind eta function,
+
+\begin{equation}\tag{5.1}
+\eta(z + 1) = \zeta_{24}\,\eta(z), \qquad \eta(-1/z) = \zeta_{24}^{-3}\,\sqrt{z}\,\eta(z) \qquad (\zeta_{24} = e^{\pi i / 12},\; z \in \mathcal{H}),
+\end{equation}
+
+where $\sqrt{w} = \exp((\log w)/2)$ denotes the principal square root (lying in the open first quadrant for $w \in \mathcal{H}$), we iterate word chains in $\{T^k, S\}$ to certify explicit multiplier formulas for $\eta(r(\gamma \cdot z))$ on a finite list of generators $\gamma \in \Gamma_0(M)$, and close invariance by a Euclidean-Farey descent on the lower row $(M c, d)$ combined with $T$-invariance and the reflection symmetry $f(-\overline{z}) = \overline{f(z)}$.
+
+For $\Gamma_0(6)$ and $u_6(z) = \eta(z)^4 \eta(6z)^8 / (\eta(2z)^8 \eta(3z)^4)$:
+
+\begin{itemize}
+\item Under $T$: the $\zeta_{24}$-exponent is $4 \cdot 1 + 8 \cdot 6 - 8 \cdot 2 - 4 \cdot 3 = 24$, and $\zeta_{24}^{24} = 1$.
+\item For any $c > 0$ and $|d| \le 3 c$ with $\gcd(6 c, d) = 1$, we have $0 < |d| < 3 c$ and $|d| \ne 2 c$. When $0 < |d| < 2 c$, multiplication by $g_1 = \begin{pmatrix} 1 & 0 \\ 6 & 1 \end{pmatrix}$ decreases $c$ to $|c \mp d| < c$; when $2 c < |d| < 3 c$, multiplication by $g_2 = \begin{pmatrix} 5 & 2 \\ 12 & 5 \end{pmatrix}$ decreases $c$ to $|5 c \mp 2 d| < c$. Explicit $\{T^k, S\}$-chains certify $u_6(g_1 \cdot z) = u_6(z)$ and $u_6(g_2 \cdot z) = u_6(z)$, establishing full $\Gamma_0(6)$-invariance.
+\end{itemize}
+
+For any prime $p \ne 3$, the four matrices $\sigma_0 = I_2$, $\sigma_1 = S$, $\sigma_2 = P_3$, $\sigma_3 = P_p$ represent the four cusps $\infty, 0, 1/3, 1/p$ of $\Gamma_0(3p)$. Using the Euler product $\eta(z) = e^{\pi i z / 12} E(q)$ with $E(q) = \prod_{n=1}^{\infty} (1 - q^n) \to 1$ as $\mathrm{Im}(z) \to +\infty$ and (5.1), we obtain the exact asymptotic behavior of $u_6$ at the four cusps of $\Gamma_0(6)$:
+
+\begin{equation}\tag{5.2}
+\begin{aligned}
+\lim_{\mathrm{Im}(z) \to +\infty} \frac{u_6(z)}{q} &= 1, & \lim_{\mathrm{Im}(z) \to +\infty} u_6(S \cdot z) &= \frac{1}{9}, \\
+\lim_{\mathrm{Im}(z) \to +\infty} u_6(P_3 \cdot z) &= 1, & \lim_{\mathrm{Im}(z) \to +\infty} e^{2 \pi i (z - 1)/3} u_6(P_2 \cdot z) &= \frac{1}{9},
+\end{aligned}
+\end{equation}
+
+corresponding to cusp orders $+1, 0, 0, -1$ at $\infty, 0, 1/3, 1/2$ (widths $1, 6, 2, 3$).
+
+\begin{proof}[Proof of Theorem~1.7(b)]
+Because $\eta$ is holomorphic and nonvanishing on $\mathcal{H}$, so is $u_6$, with $\mathrm{ord}_z(u_6) = 0$ everywhere. Proposition~2.1 gives a holomorphic nonvanishing cube root $h_6$ of $u_6$ on $\mathcal{H}$ with monodromy homomorphism $\phi : \Gamma_0(6) \to \mathbb{F}_3$ defined by $h_6(\gamma \cdot z) = \omega_3^{\phi(\gamma)} h_6(z)$, where $\omega_3 = e^{2 \pi i / 3}$. Compare $\phi$ on two parabolic elements of $\Gamma_0(6)$:
+
+\begin{enumerate}
+\item At the cusp $0$ (representative $S$), $P_6 = S T^{-6} S^{-1} \in \Gamma_0(6)$ is the width-$6$ cusp stabilizer. Since $u_6(S \cdot z) \to 1/9 \ne 0$, Lemma~2.2 gives $h_6(S \cdot z) \to d_0 \ne 0$, and translating $z \mapsto z - 6$ forces $\omega_3^{\phi(P_6)} d_0 = d_0$, so $\phi(P_6) = 0$.
+\item At the cusp $1/2$ (representative $P_2$), $g_{1/2} = P_2 T^3 P_2^{-1} = \begin{pmatrix} -5 & 3 \\ -12 & 7 \end{pmatrix} \in \Gamma_0(6)$ is the width-$3$ cusp stabilizer. Define $H_0(z) = e^{2 \pi i (z - 1)/9} h_6(P_2 \cdot z)$, so that $H_0(z)^3 = e^{2 \pi i (z - 1)/3} u_6(P_2 \cdot z) \to 1/9$ by (5.2). Lemma~2.2 gives $H_0(z) \to d_{1/2} \ne 0$. If $\phi(g_{1/2}) = 0$, then $h_6(P_2 \cdot (z + 3))$ equals $h_6(g_{1/2} P_2 \cdot z) = h_6(P_2 \cdot z)$, whence $H_0(z + 3) = \omega_3 H_0(z)$, forcing $\omega_3 d_{1/2} = d_{1/2}$ and $\omega_3 = 1$, a contradiction. Hence $\phi(g_{1/2}) \ne 0$ (in fact $\phi(g_{1/2}) = 2$).
+\end{enumerate}
+
+Therefore $H_6 = \ker(\phi) \trianglelefteq \Gamma_0(6)$ is normal of index $3$, and $h_6$ is modular for $H_6$ (its cusp growth follows from (5.2)). To prove $H_6$ is noncongruence, evaluate the level-$9$ homomorphism $\lambda_9(\gamma) = (a b \bmod 3, a(c/3) \bmod 3)$ of Proposition~4.1 on $P_6$ and $g_{1/2}$:
+
+\begin{equation}\tag{5.3}
+\lambda_9(P_6) = (1 \cdot 0,\; 1 \cdot 2) = (0, 2), \qquad \lambda_9(g_{1/2}) = ((-5) \cdot 3,\; (-5) \cdot (-4)) = (0, 20) \equiv (0, 2) \pmod 3.
+\end{equation}
+
+Thus $\delta = g_{1/2} P_6^{-1} = \begin{pmatrix} -23 & 3 \\ -54 & 7 \end{pmatrix} \in \Gamma_0(6)$ satisfies $\lambda_9(\delta) = (0, 0)$ and $\delta_{1,1} = 7 \equiv 1 \pmod 2$. If $H_6$ were congruence, Proposition~4.1 would give $\phi(\delta) = 0$, contradicting $\phi(g_{1/2}) \ne 0 = \phi(P_6)$. (Concretely, $H_6$ is one of the $9$ noncongruence normal index-$3$ subgroups of $\Gamma_0(6)$ in Table~1.) Finally, any meromorphic cube root of $u_6$ modular for a congruence subgroup $\Gamma$ differs from $h_6$ by a constant in $\mu_3$, forcing $\Gamma \cap \Gamma_0(6) \le H_6$ and making $H_6$ congruence, a contradiction.
+\end{proof}
+
+\section{The Explicit Eta-Quotient Counterexample on \texorpdfstring{$X_0(21)$}{X0(21)} and Disproof}
+
+\subsection{Eta-quotient model and Weierstrass equation of \texorpdfstring{$X_0(21)$}{X0(21)}}
+
+Consider $B(z)$ and $C(z)$ from (1.4) and $X(z), Y(z)$ from (1.5), all holomorphic on $\mathcal{H}$, with $B$ and $C$ zero-free on $\mathcal{H}$. Their $q$-expansions at $\infty$ begin
+
+\begin{equation}\tag{6.1}
+\begin{aligned}
+B(z) &= q^{-1} - 1 - q - q^2 + q^3 + 2 q^4 + O(q^5), \\
+C(z) &= q^{-1} + 2 + 5 q + 8 q^2 + 16 q^3 + 26 q^4 + O(q^5),
+\end{aligned}
+\end{equation}
+
+\begin{equation}\tag{6.2}
+\begin{aligned}
+X(z) &= q^{-2} + q^{-1} + 2 q^2 + q^3 + 2 q^4 + O(q^5), \\
+Y(z) &= q^{-3} + q^{-2} + q + 3 q^2 + 2 q^3 + O(q^4).
+\end{aligned}
+\end{equation}
+
+\emph{Invariance and Atkin-Lehner involutions.} Under $T$, the $\zeta_{24}$-exponent of $B$ is $1 + 3 - 7 - 21 = -24$ and that of $C$ is $2(3 + 7 - 1 - 21) = -24$, so both are $T$-invariant and satisfy $f(-\overline{z}) = \overline{f(z)}$. Applying Farey descent on $(21 c, d)$ with the five generators
+
+\begin{equation}\tag{6.3}
+\begin{gathered}
+g_1 = \begin{pmatrix} 1 & 0 \\ 21 & 1 \end{pmatrix}, \qquad g_2 = \begin{pmatrix} 2 & -1 \\ 21 & -10 \end{pmatrix}, \qquad g_4 = \begin{pmatrix} 4 & -1 \\ 21 & -5 \end{pmatrix}, \\[4pt]
+g_8 = \begin{pmatrix} 8 & 3 \\ 21 & 8 \end{pmatrix}, \qquad g_{13} = \begin{pmatrix} 13 & 4 \\ 42 & 13 \end{pmatrix}
+\end{gathered}
+\end{equation}
+
+(covering $0 < |d| \le \lfloor 21 c / 2 \rfloor$ with $\gcd(21 c, d) = 1$, where $|d|/c \notin \{3, 6, 7, 9\}$, across the seven intervals $(0, 2)$, $(2, 3)$, $(3, 5)$, $(5, 6)$, $(6, 7)$, $(7, 9)$, and $(9, 21/2]$) and certifying each generator by explicit $\{T^k, S\}$-chains proves that $B$ and $C$ are $\Gamma_0(21)$-invariant. Similarly, (5.1) and $\{T^k, S\}$-chains yield the exact Atkin-Lehner transformations under $W_{21}(z) = -1/(21 z)$, $W_3(z) = (-6 z - 1)/(21 z + 3)$, and $W_7(z) = (7 z + 2)/(21 z + 7)$:
+
+\begin{equation}\tag{6.4}
+(B, C) \circ W_{21} = (7/B, C), \qquad (B, C) \circ W_3 = (B, 1/C), \qquad (B, C) \circ W_7 = (7/B, 1/C).
+\end{equation}
+
+In particular, for the four cusp representatives $\sigma_0 = I_2$ ($\infty$), $\sigma_1 = S$ ($0$), $\sigma_2 = P_3$ ($1/3$), and $\sigma_3 = P_7$ ($1/7$), one has $\sigma_1 \cdot w = W_{21}(w / 21)$, $\sigma_2 \cdot w = W_7((w - 2)/7)$, and $\sigma_3 \cdot w \in \Gamma_0(21) \cdot W_3((w - 2)/3)$, reducing the asymptotics of $(B, C)$ at all four cusps to the cusp $\infty$.
+
+\emph{Maximum-modulus vanishing lemma on $X_0(3p)$.} For any prime $p \ne 3$, if $F : \mathbb{C} \to \mathbb{C}$ is holomorphic on $\mathcal{H}$, $\Gamma_0(3p)$-invariant, and satisfies $F(\sigma_j \cdot z) \to c_j \in \mathbb{C}$ as $\mathrm{Im}(z) \to +\infty$ for each $j \in \{0, 1, 2, 3\}$, then $F$ is constant and equals $c_0$: the auxiliary holomorphic function $P(z) = \prod_{j=0}^3 (F(z) - c_j)$ vanishes at all four cusps, and mapping any $z \in \mathcal{H}$ into the standard fundamental domain $\mathcal{F} = \{w : |\mathrm{Re}(w)| \le 1/2,\; |w| \ge 1\}$ and translating into the truncated cusp strips $\{w : |\mathrm{Re}(w)| \le 3p,\; \sqrt{3}/2 \le \mathrm{Im}(w) \le B\}$ shows that $|P|$ attains a global maximum on the connected open set $\mathcal{H}$, so $P \equiv 0$ by the maximum modulus principle and $F \equiv c_0$.
+
+\begin{proposition}
+(Cubic and Weierstrass relations on $X_0(21)$). \emph{For every $z \in \mathcal{H}$,}
+
+\begin{equation}\tag{6.5}
+R(z) = B(z)^2 C(z) - B(z) C(z)^2 + 3 B(z) C(z) - B(z) + 7 C(z) = 0
+\end{equation}
+
+and
+
+\begin{equation}\tag{6.6}
+Y(z)^2 + X(z) Y(z) = X(z)^3 - 4 X(z) - 1.
+\end{equation}
+\end{proposition}
+
+\begin{proof}[Proof]
+Truncating the Euler product $E(q) = \prod_{n=1}^{\infty} (1 - q^n)$ after three factors gives $|E(q) - (1 - q - q^2)| \le 65 |q|^4$ for $|q| \le 1/4$, hence $|E(q^3) - (1 - q^3)| \le 66 |q|^4$ and $|E(q^k) - 1| \le 67 |q|^4$ for $k \in \{7, 21\}$. Clearing denominators in $R(z)$ by multiplying by $q^3 E(q^7)^2 E(q^{21})^2 (E(q) E(q^{21}))^4$ and putting $a = 1 - q - q^2$, $b = 1 - q^3$, the leading polynomial cancels identically through $q^3$:
+
+\begin{equation}\tag{6.7}
+(ab)^2 b^2 a^2 - (ab) b^4 + 3 q (ab) b^2 a^2 - q^2 (ab) a^4 + 7 q^2 b^2 a^2 = q^4 P_{16}(q),
+\end{equation}
+
+where $P_{16}(q) = -3 q + 2 q^2 + q^3 + 2 q^4 + 20 q^5 - 2 q^6 - 27 q^7 - 33 q^8 + 16 q^9 + 40 q^{10} + 9 q^{11} - 19 q^{12} - 13 q^{13} + 2 q^{14} + 4 q^{15} + q^{16}$ (so in fact the cancellation goes through $q^4$). Dividing by $q^3$ shows $R(z) = O(|q|) \to 0$ as $\mathrm{Im}(z) \to +\infty$. Under the Atkin-Lehner substitutions (6.4), $R(7/b, c) = 7 b^{-2} R(b, c)$ and $R(b, 1/c) = c^{-2} R(b, c)$; since $B(u)^{-1} \to 0$ and $C(u)^{-1} \to 0$ as $\mathrm{Im}(u) \to +\infty$, it follows immediately that $R(\sigma_j \cdot z) \to 0$ for all $j \in \{0, 1, 2, 3\}$. Thus $R \equiv 0$ on $\mathcal{H}$ by the maximum-modulus lemma. Finally, multiplying out (1.5) gives the exact polynomial identity
+
+\begin{equation}\tag{6.8}
+Y^2 + X Y - (X^3 - 4 X - 1) = B (B C - 1) R,
+\end{equation}
+
+so (6.6) follows from (6.5).
+\end{proof}
+
+\subsection{The real 3-torsion inflection point and simple fibers of \texorpdfstring{$C$}{C}}
+
+\begin{lemma}[Inflection point and tangent identity]
+The polynomial $\psi_3(x) = 3 x^4 + x^3 - 24 x^2 - 12 x - 17$ is strictly increasing on $[2, 3]$ and has a unique root $r_0 \in [2, 3]$, which satisfies $299/100 < r_0 < 3$. With $y_0, m_0$ defined by (1.6), one has $y_0 > 5/2$, $2 y_0 + r_0 > 8$, $y_0^2 + r_0 y_0 = r_0^3 - 4 r_0 - 1$, $m_0^2 + m_0 = 3 r_0$, and for all $x, y \in \mathbb{C}$ satisfying $y^2 + x y = x^3 - 4 x - 1$,
+
+\begin{equation}\tag{6.9}
+\ell(x, y)\,\bigl(\ell(x, y) + (2 y_0 + r_0) + (2 m_0 + 1)(x - r_0)\bigr) = (x - r_0)^3,
+\end{equation}
+
+where $\ell(x, y) = y - y_0 - m_0 (x - r_0)$.
+\end{lemma}
+
+\begin{proof}[Proof]
+For $x \in [2, 3]$, $\psi_3'(x) = 12 x^3 + 3 x^2 - 48 x - 12 = 3(x - 2)(4 x^2 + 9 x + 2) > 0$ on $(2, 3]$, and $\psi_3(299/100) = -93533697 / 10^8 < 0 < 1 = \psi_3(3)$, giving existence, uniqueness, and $299/100 < r_0 < 3$. Then $\Delta_0 = r_0^2 + 4(r_0^3 - 4 r_0 - 1) > 64$, so $2 y_0 + r_0 = \sqrt{\Delta_0} > 8$ and $y_0 > 5/2$ (and $y_0 < 256/100$). Directly $(m_0^2 + m_0 - 3 r_0)(2 y_0 + r_0)^2 = -\psi_3(r_0) = 0$ yields $m_0^2 + m_0 = 3 r_0$, and subtracting $y_0^2 + r_0 y_0 = r_0^3 - 4 r_0 - 1$ from $y^2 + x y = x^3 - 4 x - 1$ and substituting $m_0(2 y_0 + r_0) = 3 r_0^2 - 4 - y_0$ and $m_0^2 + m_0 = 3 r_0$ yields (6.9).
+\end{proof}
+
+\emph{Cusp limits of $g_{21}$.} From (6.1)--(6.2) and (6.4), as $\mathrm{Im}(z) \to +\infty$ we have $q^2 (X(z) - r_0) \to 1$ and $q^3 L_0(z) \to 1$, so $g_{21}(z) \to 1$ at $\infty$. At the remaining three cusps $0, 1/3, 1/7$, $(X, Y)$ tends to the rational points $(5, 8)$, $(-2, 1)$, and $(-1, -1)$ on $E_{21}$ (using $B / C \to 1$ and $7 C / B \to 7$): since $r_0 \in (299/100, 3)$ avoids $\{5, -2, -1\}$, $x - r_0 \ne 0$ at each cusp, and (6.9) then forces $\ell(x, y) \ne 0$ as well, so $g_{21}$ has a finite nonzero limit at every cusp. (At the cusp $1/3$ where $(X, Y) \to Q = (-2, 1)$, we have $2 y_Q + x_Q = 0$, so $Q$ is a $2$-torsion point and $2 \ell(x_Q, y_Q) + (2 y_0 + r_0) + (2 m_0 + 1)(x_Q - r_0) = 0$; substituting into (6.9) gives $-\ell(-2, 1)^2 = (-2 - r_0)^3$, hence $g_{21}(1/3) = -1$ exactly.)
+
+\emph{Elliptic points and degree-$2$ fibers of $C$.} Every elliptic fixed point $z \in \mathcal{H}$ of $\Gamma_0(21)$ is $\Gamma_0(21)$-equivalent to one of $\tau_{\pm} = (\pm 9 + i \sqrt{3})/42$ (with $W_{21}(\tau_+) = \tau_- = -\overline{\tau_+}$), so $B(\tau_-) = \overline{B(\tau_+)}$ and $B(\tau_-) = 7 / B(\tau_+)$, giving $|B(z)|^2 = 7$ (and $C(z) = 1$) at every elliptic point of $\Gamma_0(21)$. Consider the equivalence relation $z_1 \sim_+ z_2$ on $\mathcal{H}$ meaning $z_2 \in \Gamma_0(21) \cdot z_1 \cup \Gamma_0(21) \cdot W_{21}(z_1)$, which defines the quotient by $\Gamma_0(21)^+ = \langle \Gamma_0(21), W_{21} \rangle$. Since $C$ is $\Gamma_0(21)^+$-invariant, has simple poles (in the cusp parameter) at $\infty$ and $0$ (which are identified by $W_{21}$), and vanishes at $1/3$ and $1/7$ (also identified by $W_{21}$), $C$ has degree $1$ on $X_0(21)^+ \cong \mathbb{P}^1$: using proper discontinuity of $\mathrm{SL}_2(\mathbb{Z})$, open mapping and multiple-root splitting for holomorphic functions, removable-singularity lifting in $q$ at $\infty$ (giving a local inverse of $1/C$ near $q = 0$), and connectedness of $\mathbb{C}$ minus a finite set $S$ (containing $0$, $C(\tau_+)$, and the roots of the quadratic equations $b^2 a - b a^2 + 3 b a - b + 7 a = 0$ for $b = \pm \sqrt{7}$), we establish that for every $a \in \mathbb{C} \setminus \{0\}$ such that no root $b$ of $b^2 a - b a^2 + 3 b a - b + 7 a = 0$ satisfies $|b|^2 = 7$:
+
+\begin{enumerate}
+\item there exists $z \in \mathcal{H}$ with $C(z) = a$;
+\item any $z_1, z_2 \in \mathcal{H}$ with $C(z_1) = C(z_2) = a$ satisfy $z_1 \sim_+ z_2$; and
+\item $C'(z) \ne 0$ whenever $C(z) = a$.
+\end{enumerate}
+
+\emph{Triple degree-zero divisor of $g_{21}$.} Inverting (1.5) for a point $(r_0, y) \in E_{21}(\mathbb{R})$ yields
+
+\begin{equation}\tag{6.10}
+b(y) = \frac{y - r_0 - 3}{r_0 + 1}, \qquad c(y) = \frac{r_0 + 2}{b(y)}.
+\end{equation}
+
+For $P_0 = (r_0, y_0)$ we get $b_1 = b(y_0) \in (-1, -4/5)$, so $b_1^2 < 1 \ne 7$ and $(7/b_1)^2 > 49 \ne 7$; for $-P_0 = (r_0, -y_0 - r_0)$ we get $b_2 = b(-y_0 - r_0) < -285/100$, so $b_2^2 > (285/100)^2 = 8.1225 > 7$ and $(7/b_2)^2 < 7$. By (6.5), the two roots of $b^2 c_i - b c_i^2 + 3 b c_i - b + 7 c_i = 0$ are precisely $b_i$ and $7/b_i$, neither of which has $|b|^2 = 7$. Thus the fiber theorem supplies $z_1, z_2 \in \mathcal{H}$ realizing $(b_1, c_1)$ and $(b_2, c_2)$ (selecting between $z'$ and $W_{21}(z')$ to pick $b_i$ rather than $7/b_i$), each unique up to $\Gamma_0(21)$ (as $b_i \ne 7/b_i$), each non-elliptic ($e_{\Gamma_0(21)}(z_i) = 1$, as $b_i^2 \ne 7$), and each with $X'(z_i) \ne 0$ (differentiating (6.5) and $X = B C - 2$ gives $c_i (2(r_0 + 2) - 3 b_i - 14) C'(z_i) = 0$ if $X'(z_i) = 0$, whereas $2(r_0 + 2) - 3 b_i - 14 \ne 0$ for both $i = 1, 2$), so $\mathrm{ord}_{z_i}(X - r_0) = 1$.
+
+Now compute $\mathrm{ord}_z(g_{21}) = 3\,\mathrm{ord}_z(X - r_0) - 2\,\mathrm{ord}_z(L_0)$ across $\mathcal{H}$ using (6.9):
+
+\begin{itemize}
+\item At $z_1$ (orbit of $P_0$): $L_0(z_1) = 0$, while the cofactor in (6.9) equals $2 y_0 + r_0 > 8$ (order $0$), so $\mathrm{ord}_{z_1}(L_0) = 3\,\mathrm{ord}_{z_1}(X - r_0) = 3$ and $\mathrm{ord}_{z_1}(g_{21}) = 3 \cdot 1 - 2 \cdot 3 = -3$.
+\item At $z_2$ (orbit of $-P_0$): $L_0(z_2) = -(2 y_0 + r_0) \ne 0$, so $\mathrm{ord}_{z_2}(L_0) = 0$ and $\mathrm{ord}_{z_2}(g_{21}) = 3 \cdot 1 - 0 = +3$.
+\item At any $z \in \mathcal{H}$ outside $\Gamma_0(21) \cdot z_1 \cup \Gamma_0(21) \cdot z_2$: we have $X(z) \ne r_0$ (since $X(z) = r_0$ implies $Y(z) \in \{y_0, -y_0 - r_0\}$, hence $(B(z), C(z)) = (b_i, c_i)$ and $z \in \Gamma_0(21) \cdot z_i$), and (6.9) then forces $L_0(z) \ne 0$, so $\mathrm{ord}_z(g_{21}) = 0$.
+\end{itemize}
+
+Setting $D = [\Gamma_0(21) z_2] - [\Gamma_0(21) z_1]$, we obtain $\deg(D) = 1 - 1 = 0$ and therefore $\mathrm{ord}_z(g_{21}) = 3\, e_{\Gamma_0(21)}(z)\, D(\Gamma_0(21) z)$ for every $z \in \mathcal{H}$. Table~2 records the exact data of $g_{21}$ at the cusps, elliptic points, and divisor support of $X_0(21)$.
+
+\begin{table}[htbp]
+\centering
+\caption{Behavior of $(B, C)$, $(X, Y)$, and $g_{21} = (X - r_0)^3 / L_0^2$ at the cusps, elliptic points $\tau_{\pm} = (\pm 9 + i \sqrt{3})/42$, and divisor support of $X_0(21)$.}
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.15in}>{\raggedright\arraybackslash}p{1.38in}>{\raggedright\arraybackslash}p{1.65in}>{\raggedright\arraybackslash}p{1.55in}@{}}
+\toprule
+Point on $X_0(21)$ & $(B, C)$ & $(X, Y)$ on $E_{21}$ & Value / order of $g_{21}$ \\
+\midrule
+Cusp $\infty$ (width $1$) & $(\infty, \infty)$ & $O$ (point at $\infty$) & $g_{21} = 1$, ord $0$ \\
+Cusp $0$ (width $21$) & $(0, \infty)$ & $(5, 8)$ & $g_{21} = 52.6825121306\ldots$, ord $0$ \\
+Cusp $1/3$ (width $7$) & $(0, 0)$ & $(-2, 1)$ & $g_{21} = -1$ (exact), ord $0$ \\
+Cusp $1/7$ (width $3$) & $(\infty, 0)$ & $(-1, -1)$ & $g_{21} = -1.4528824335\ldots$, ord $0$ \\
+Elliptic $\tau_{\pm}$ ($e = 3$) & $((-1 \mp 3 i \sqrt{3})/2,$ $1)$ & $((-5 \mp 3 i \sqrt{3})/2,$ $(-11 \pm 3 i \sqrt{3})/2)$ & $|g_{21}| = 1.8754759103\ldots$, ord $0$ \\
+Orbit of $z_1$ ($e = 1$) & $(-0.870318\ldots,$ $-5.739108\ldots)$ & $P_0 = (2.994851\ldots,$ $2.518058\ldots)$ & triple pole, ord $-3$ \\
+Orbit of $z_2$ ($e = 1$) & $(-2.880648\ldots,$ $-1.733933\ldots)$ & $-P_0 = (2.994851\ldots,$ $-5.512910\ldots)$ & triple zero, ord $+3$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Nonexistence of any congruence cube root and proof of Theorem 1.2}
+
+\begin{proposition}
+There exists no meromorphic modular function $h_0$ for $\Gamma_0(21)$ such that $h_0^3 = g_{21}$ on $\mathcal{H}$.
+\end{proposition}
+
+\begin{proof}[Proof]
+Suppose for contradiction that $h_0$ is a meromorphic modular function for $\Gamma_0(21)$ with $h_0^3 = g_{21}$ on punctured neighborhoods throughout $\mathcal{H}$. Consider the meromorphic function
+
+\begin{equation}\tag{6.11}
+k_{\mathrm{raw}}(z) = \frac{h_0(z)\, L_0(z)}{X(z) - r_0},
+\end{equation}
+
+and let $k$ be obtained from $k_{\mathrm{raw}}$ by replacing its value at each point by its punctured limit whenever that limit exists. On a punctured neighborhood of every $z \in \mathcal{H}$,
+
+\begin{equation}\tag{6.12}
+k(w)^3 = \frac{h_0(w)^3\, L_0(w)^3}{(X(w) - r_0)^3} = \frac{g_{21}(w)\, L_0(w)^3}{(X(w) - r_0)^3} = L_0(w).
+\end{equation}
+
+Because $L_0$ is holomorphic on $\mathcal{H}$, $3\,\mathrm{ord}_z(k) = \mathrm{ord}_z(L_0) \ge 0$ forces $\mathrm{ord}_z(k) \ge 0$ at every $z \in \mathcal{H}$, so $k$ is holomorphic on all of $\mathcal{H}$ by Riemann's removable-singularity theorem, and $\Gamma_0(21)$-invariant because $h_0$, $L_0$, and $X$ are. (Geometrically, if $k$ existed, it would have divisor $[P_0] - [\infty]$ of degree $1$ and give an isomorphism $X_0(21) \to \mathbb{P}^1$, contradicting the genus $1$ of $E_{21}$; we turn this directly into an elementary polynomial contradiction.)
+
+At the cusp $\infty$, $(q(z) k(z))^3 = q(z)^3 L_0(z) \to 1$, so Lemma~2.2 gives $d_0 \in \mathbb{C} \setminus \{0\}$ with $d_0^3 = 1$ and $q(z) k(z) \to d_0$ as $\mathrm{Im}(z) \to +\infty$. Rescale to $K(z) = d_0^{-1} k(z)$, so $K$ is holomorphic on $\mathcal{H}$, $\Gamma_0(21)$-invariant, satisfies $q(z) K(z) \to 1$ at $\infty$, and has a finite limit at each of the other three cusps $0, 1/3, 1/7$ (where $L_0$ has a finite nonzero limit, again by Lemma~2.2). By induction on the pole order $d \ge 0$ at $\infty$---subtracting $c_d K(z)^d$ when $q(z)^d F(z) \to c_d$, applying the holomorphic $q$-lift at $\infty$ to advance $q^d(F - c_d K^d) \to 0$ to a finite limit of $q^{d-1}(F - c_d K^d)$, and closing $d = 0$ with the maximum-modulus lemma---every holomorphic $\Gamma_0(21)$-invariant function $F$ with finite limits at $0, 1/3, 1/7$ and $q^d F \to c_d$ at $\infty$ equals $P_F(K(z))$ for a polynomial $P_F \in \mathbb{C}[t]$ of degree at most $d$ with $[t^d] P_F = c_d$.
+
+Applying this to $X$ ($d = 2$, $c_2 = 1$) and $Y$ ($d = 3$, $c_3 = 1$) yields $P, Q \in \mathbb{C}[t]$ with $\deg(P) = 2$ (monic), $\deg(Q) \le 3$, $X(z) = P(K(z))$, and $Y(z) = Q(K(z))$ for all $z \in \mathcal{H}$. Put $R = 2 Q + P \in \mathbb{C}[t]$. By (6.6), the polynomial $E = R^2 - (4 P^3 + P^2 - 16 P - 4)$ vanishes on $K(\mathcal{H})$; since $|K(z)| \to +\infty$ as $\mathrm{Im}(z) \to +\infty$, $K(\mathcal{H})$ is infinite and therefore
+
+\begin{equation}\tag{6.13}
+R^2 = 4 P^3 + P^2 - 16 P - 4 \qquad \text{in } \mathbb{C}[t].
+\end{equation}
+
+The cubic $4 s^3 + s^2 - 16 s - 4$ is separable (its discriminant is $16 \Delta = 63504 = 252^2 \ne 0$), witnessed explicitly by the polynomial B\'ezout identity
+
+\begin{equation}\tag{6.14}
+\begin{aligned}
+&(382 - 2316 P)(4 P^3 + P^2 - 16 P - 4) \\
+&\qquad + (-2080 - 63 P + 772 P^2)(12 P^2 + 2 P - 16) = 31752.
+\end{aligned}
+\end{equation}
+
+Substituting (6.13) into (6.14) proves that $R$ and $12 P^2 + 2 P - 16$ are coprime in $\mathbb{C}[t]$. Differentiating (6.13) gives $2 R R' = (12 P^2 + 2 P - 16) P'$, so $R \mid P'$. Because $P$ is monic of degree $2$, $P'$ has degree $1$ (in particular $P' \ne 0$), forcing $\deg(R) \le 1$ and $\deg(R^2) \le 2$, which contradicts $\deg(4 P^3 + P^2 - 16 P - 4) = 3 \deg(P) = 6$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~1.2 and Corollary~1.8]
+By Section~6.2, $g_{21}$ is modular for $\Gamma_0(21) = \Gamma_0(3 \cdot 7)$, has no cusp zeros or poles, and has triple degree-zero divisor $3([-P_0] - [P_0])$ on $\Gamma_0(21) \backslash \mathcal{H}$. Suppose first that some congruence subgroup $\Gamma \le \mathrm{SL}_2(\mathbb{Z})$ admitted a meromorphic modular function $h$ for $\Gamma$ with $h^3 = g_{21}$. Since $7 \bmod 9 = 7 \ne 1$, applying Theorem~1.4(b) at $p = 7$ would yield a meromorphic cube root of $g_{21}$ modular for $\Gamma_0(21)$, contradicting Proposition~6.3. This proves Theorem~1.2(b). Next, Theorem~1.3 applied to $g_{21}$ produces an unramified normal subgroup $H \trianglelefteq \Gamma_0(21)$ satisfying $H = \Gamma_0(21)$ or $[\Gamma_0(21) : H] = 3$ and a cusp-nonvanishing meromorphic modular function $h$ for $H$ with $h^3 = g_{21}$. Proposition~6.3 excludes $H = \Gamma_0(21)$, so $[\Gamma_0(21) : H] = 3$, and Theorem~1.2(b) excludes $H$ being congruence, so $H$ is one of the $4$ unramified noncongruence normal index-$3$ subgroups of $\Gamma_0(21)$ in Table~1. This proves Theorem~1.2(a), and specializing Question~1.1 to $p = 7$ and $f = g_{21}$ yields Corollary~1.8.
+\end{proof}
+
+\begin{remark}
+(Illustrative monodromy and explicit $\Gamma(21)$-witnesses). Although our proof of noncongruence is completely algebraic and avoids numerical integration, integrating $\frac{1}{3} g_{21}'/g_{21}$ along paths in $\mathcal{H}$ illustrates the cubic character $\chi : \Gamma_0(21) \to \mu_3$ of the cube root $h = g_{21}^{1/3}$ (normalized by $h(\infty) = 1$, with $\zeta_3 = e^{2 \pi i / 3}$): on the five Farey generators of (6.3), $\chi(g_1) = \chi(g_2) = \chi(g_4) = 1$ (note $g_1$ is parabolic and $g_4$ is elliptic of trace $-1$, so both must be killed by Theorem~1.3) whereas $\chi(g_8) = \chi(g_{13}) = \zeta_3$. In particular, $T^{-6} g_8^2 = \begin{pmatrix} -1889 & -714 \\ 336 & 127 \end{pmatrix}$ belongs to the principal congruence subgroup $\Gamma(21)$ (and even has lower-left entry divisible by $16 \cdot 21$) yet satisfies $\chi(T^{-6} g_8^2) = \zeta_3^2 \ne 1$, and similarly the $\Gamma(21)$-matrices $\begin{pmatrix} 148 & 231 \\ 189 & 295 \end{pmatrix}$ and $\begin{pmatrix} 379 & 231 \\ 105 & 64 \end{pmatrix}$ (whose lower-left entries are divisible by $9 \cdot 21$ and $5 \cdot 21$ respectively) carry nontrivial monodromy $\zeta_3^2$ and $\zeta_3$ respectively.
+\end{remark}
+
+\section{Formalization Summary}
+
+The complete development---Theorems 1.2, 1.3, 1.4, 1.6, and 1.7, Corollaries 1.5 and 1.8, and all supporting analytic, arithmetic, and group-theoretic results including Proposition~2.1, Theorem~3.1, Proposition~4.1, Klein ping-pong freeness of $\mathrm{PSL}_2(\mathbb{Z})$, the Shapiro-cocycle dimension formulas, the Dedekind eta Farey-descent invariance certificates, Proposition~6.1, Lemma~6.2, the degree-$2$ fiber theorem for $C$, and Proposition~6.3---is formalized in Lean 4 with Mathlib in \texttt{Mathoverflow491004.lean} (namespace \texttt{Mathoverflow491004}) from the single library import \texttt{Mathlib.NumberTheory.ModularForms.Discriminant}, with zero unproven assumptions and using exclusively the standard foundational axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. All 51 public declarations (26 definitions and 25 theorems) are indexed in strictly ascending line order below.
+
+{\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.08in}lr>{\raggedright\arraybackslash}p{2.85in}@{}}
+\caption{Public declarations in \texttt{Mathoverflow491004.lean} (namespace \texttt{Mathoverflow491004}) in ascending line order.} \\
+\toprule
+Declaration & Kind & Line & Mathematical content \\
+\midrule
+\endfirsthead
+\multicolumn{4}{@{}l}{\footnotesize\emph{Table 3 (continued).}} \\[2pt]
+\toprule
+Declaration & Kind & Line & Mathematical content \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r@{}}{\footnotesize\emph{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+\leandecl{upperHalfPlane} & \texttt{def} & \texttt{\#L10} & Upper half-plane $\mathcal{H} = \{z \in \mathbb{C} : \mathrm{Im}(z) > 0\}$ \\
+\leandecl{moebius} & \texttt{def} & \texttt{\#L14} & Fractional linear action $\gamma \cdot z = (az + b)/(cz + d)$ of $\mathrm{SL}_2(\mathbb{Z})$ \\
+\leandecl{SameOrbit} & \texttt{def} & \texttt{\#L18} & Orbit equivalence on $\mathcal{H}$ under a subgroup $\Gamma \le \mathrm{SL}_2(\mathbb{Z})$ \\
+\leandecl{ramificationIndex} & \texttt{def} & \texttt{\#L23} & Reduced stabilizer order $e_\Gamma(z) = |\overline{\Gamma}_z|$ at $z \in \mathcal{H}$ \\
+\leandecl{IsModularFunctionFor} & \texttt{def} & \texttt{\#L28} & Meromorphic $\Gamma$-invariant function on $\mathcal{H}$ with meromorphic cusp growth \\
+\leandecl{HasNoCuspZerosOrPoles} & \texttt{def} & \texttt{\#L39} & Finite nonzero limit of $f(\sigma \cdot z)$ as $\mathrm{Im}(z) \to +\infty$ for all $\sigma \in \mathrm{SL}_2(\mathbb{Z})$ \\
+\leandecl{HasTripleDegreeZeroDivisor} & \texttt{def} & \texttt{\#L46} & Degree-zero divisor $D$ on $\Gamma \backslash \mathcal{H}$ with $\mathrm{ord}_z(f) = 3 e_\Gamma(z) D(\Gamma z)$ \\
+\leandecl{IsCubeRootOn} & \texttt{def} & \texttt{\#L56} & Punctured-neighborhood cube-root relation $h(w)^3 = f(w)$ across $\mathcal{H}$ \\
+\leandecl{lowerParabolic} & \texttt{def} & \texttt{\#L61} & Lower-triangular parabolic generator $P_n = S T^{-n} S^{-1} = \begin{pmatrix} 1 & 0 \\ n & 1 \end{pmatrix}$ \\
+\leandecl{IsParabolicElem} & \texttt{def} & \texttt{\#L65} & Parabolic predicate $\gamma \ne \pm I$ and $\mathrm{tr}(\gamma) \in \{-2, 2\}$ in $\mathrm{SL}_2(\mathbb{Z})$ \\
+\leandecl{IsEllipticElem} & \texttt{def} & \texttt{\#L69} & Elliptic predicate $\mathrm{tr}(\gamma) \in \{-1, 0, 1\}$ in $\mathrm{SL}_2(\mathbb{Z})$ \\
+\leandecl{IsNormalIndexThree} & \texttt{def} & \texttt{\#L73} & Normal subgroup $H \le \Gamma$ with $[\Gamma : H] = 3$ \\
+\leandecl{IsUnramifiedSubgroup} & \texttt{def} & \texttt{\#L77} & Subgroup $H \le \Gamma$ containing $-I$ and all parabolic and elliptic elements of $\Gamma$ \\
+\leandecl{shimuraCubicSubgroup} & \texttt{def} & \texttt{\#L83} & Shimura cubic congruence subgroup $\Delta_3(3p) \le \Gamma_0(3p)$ ($d^{(p-1)/3} \equiv 1 \pmod p$) \\
+\leandecl{modularGenus3p} & \texttt{def} & \texttt{\#L131} & Genus $g(X_0(3p))$: $(p - 2)/3$ for $p \equiv 2 \pmod 3$, $(p - 4)/3$ for $p \equiv 1 \pmod 3$ \\
+\leandecl{cuspUnit6} & \texttt{def} & \texttt{\#L135} & Cusp-supported eta-quotient $u_6(z) = \eta(z)^4 \eta(6z)^8 / (\eta(2z)^8 \eta(3z)^4)$ on $X_0(6)$ \\
+\leandecl{etaQuotB21} & \texttt{def} & \texttt{\#L140} & Degree-$2$ eta-quotient $B(z) = \eta(z)\eta(3z)/(\eta(7z)\eta(21z))$ on $X_0(21)$ \\
+\leandecl{etaQuotC21} & \texttt{def} & \texttt{\#L145} & Degree-$2$ eta-quotient $C(z) = (\eta(3z)\eta(7z)/(\eta(z)\eta(21z)))^2$ on $X_0(21)$ \\
+\leandecl{weierstrassX21} & \texttt{def} & \texttt{\#L150} & Weierstrass coordinate $X(z) = B(z) C(z) - 2$ on $X_0(21)$ \\
+\leandecl{weierstrassY21} & \texttt{def} & \texttt{\#L154} & Weierstrass coordinate $Y(z) = (B(z) C(z) - 1) B(z) + B(z) C(z) + 1$ on $X_0(21)$ \\
+\leandecl{threeDivPoly21} & \texttt{def} & \texttt{\#L158} & Three-division polynomial $\psi_3(x) = 3x^4 + x^3 - 24x^2 - 12x - 17$ of $X_0(21)$ \\
+\leandecl{torsionX21} & \texttt{def} & \texttt{\#L162} & Unique real root $r_0 \in (299/100, 3)$ of $\psi_3(x) = 0$ \\
+\leandecl{torsionY21} & \texttt{def} & \texttt{\#L166} & Positive-branch ordinate $y_0 = (-r_0 + \sqrt{r_0^2 + 4(r_0^3 - 4r_0 - 1)})/2$ of $P_0$ \\
+\leandecl{torsionSlope21} & \texttt{def} & \texttt{\#L170} & Inflection tangent slope $m_0 = (3r_0^2 - 4 - y_0)/(2y_0 + r_0)$ at $P_0 = (r_0, y_0)$ \\
+\leandecl{inflectionLine21} & \texttt{def} & \texttt{\#L174} & Inflection tangent function $L_0(z) = Y(z) - y_0 - m_0 (X(z) - r_0)$ on $X_0(21)$ \\
+\leandecl{counterexample21} & \texttt{def} & \texttt{\#L179} & Explicit counterexample $g_{21}(z) = (X(z) - r_0)^3 / L_0(z)^2$ on $X_0(21)$ \\
+\leandecl{exists\_meromorphic\_cubeRoot} & \texttt{theorem} & \texttt{\#L1020} & Global meromorphic cube-root extraction on $\mathcal{H}$ when $3 \mid \mathrm{ord}_z(f)$ (Proposition~2.1) \\
+\leandecl{exists\_\allowbreak unramified\_\allowbreak normal\_\allowbreak cubeRoot\_\allowbreak subgroup} & \texttt{theorem} & \texttt{\#L1200} & Unramified normal index-$1$ or index-$3$ monodromy theorem for cube roots (Theorem~1.3) \\
+\leandecl{parabolic\_whitehead\_generation} & \texttt{theorem} & \texttt{\#L1713} & Two-parabolic generation $\Gamma_1(M) \le \langle T, P_M \rangle (\Gamma(N) \cap \Gamma_0(M))$ for squarefree $M$ (Theorem~3.1) \\
+\leandecl{shimuraCubicSubgroup\_properties} & \texttt{theorem} & \texttt{\#L1836} & Normality, index $3$, congruence, and $\Gamma_0(9p) \not\le \Delta_3(3p)$ for prime $p \equiv 1 \pmod 3$ \\
+\leandecl{isUnramified\_\allowbreak shimuraCubicSubgroup\_\allowbreak iff} & \texttt{theorem} & \texttt{\#L1895} & Elliptic criterion: $\Delta_3(3p)$ is unramified in $\Gamma_0(3p)$ iff $p \equiv 1 \pmod 9$ (Lemma~3.2) \\
+\leandecl{congruence\_\allowbreak unramified\_\allowbreak classification} & \texttt{theorem} & \texttt{\#L1961} & Classification of unramified congruence normal index-$3$ subgroups of $\Gamma_0(3p)$ (Theorem~1.4(a)) \\
+\leandecl{cubeRoot\_congruence\_trichotomy} & \texttt{theorem} & \texttt{\#L2054} & Congruence cube-root trichotomy on $\Gamma_0(3p)$ via $\Gamma_0(3p)$ and $\Delta_3(3p)$ (Theorem~1.4(b)) \\
+\leandecl{cubeRoot\_gamma0\_9p\_iff\_gamma0\_3p} & \texttt{theorem} & \texttt{\#L2093} & No new cube roots on $\Gamma_0(9p)$: descent from $\Gamma_0(9p)$ to $\Gamma_0(3p)$ (Corollary~1.5) \\
+\leandecl{card\_congruence\_normal\_index3} & \texttt{theorem} & \texttt{\#L2663} & Exact count of congruence normal index-$3$ subgroups: $4$ or $13$ (Theorem~1.6(b)) \\
+\leandecl{card\_\allowbreak congruence\_\allowbreak unramified\_\allowbreak normal\_\allowbreak index3} & \texttt{theorem} & \texttt{\#L2824} & Exact count of unramified congruence normal index-$3$ subgroups: $1$ if $p \equiv 1 \pmod 9$, else $0$ \\
+\leandecl{gamma0\_9p\_normal\_index3} & \texttt{theorem} & \texttt{\#L2845} & Normality, index $3$, and congruence of $\Gamma_0(9p) \trianglelefteq \Gamma_0(3p)$ for prime $p \ne 3$ \\
+\leandecl{card\_normal\_index3} & \texttt{theorem} & \texttt{\#L3856} & Exact count $(3^{2g+3+\nu_3(p)} - 1)/2$ of all normal index-$3$ subgroups of $\Gamma_0(3p)$ (Theorem~1.6(a)) \\
+\leandecl{card\_noncongruence\_normal\_index3} & \texttt{theorem} & \texttt{\#L3905} & Exact count $(3^{2g+3+\nu_3(p)} - 1)/2 - c(p)$ of noncongruence normal index-$3$ subgroups \\
+\leandecl{exists\_\allowbreak noncongruence\_\allowbreak normal\_\allowbreak index3} & \texttt{theorem} & \texttt{\#L3921} & Existence of noncongruence normal index-$3$ subgroups of $\Gamma_0(3p)$ for every prime $p \ne 3$ \\
+\leandecl{card\_unramified\_normal\_index3} & \texttt{theorem} & \texttt{\#L4255} & Exact count $(3^{2g} - 1)/2$ of unramified normal index-$3$ subgroups of $\Gamma_0(3p)$ (Theorem~1.6(c)) \\
+\leandecl{card\_\allowbreak noncongruence\_\allowbreak unramified\_\allowbreak normal\_\allowbreak index3} & \texttt{theorem} & \texttt{\#L4403} & Exact count $(3^{2g} - 1)/2 - \delta_{p \equiv 1 \pmod 9}$ of unramified noncongruence subgroups (Theorem~1.6(d)) \\
+\leandecl{four\_\allowbreak le\_\allowbreak card\_\allowbreak noncongruence\_\allowbreak unramified\_\allowbreak normal\_\allowbreak index3} & \texttt{theorem} & \texttt{\#L4443} & Lower bound of at least $4$ unramified noncongruence normal index-$3$ subgroups for all $p \ge 5$ \\
+\leandecl{not\_forall\_index3\_congruence} & \texttt{theorem} & \texttt{\#L4466} & Refutation of the universal congruence claim for normal index-$3$ subgroups of $\Gamma_0(3p)$ \\
+\leandecl{modularGenus3p\_eq\_zero\_iff} & \texttt{theorem} & \texttt{\#L4476} & Genus-zero characterization $g(X_0(3p)) = 0 \iff p = 2$ among primes $p \ne 3$ \\
+\leandecl{weierstrass\_equation\_21} & \texttt{theorem} & \texttt{\#L5581} & Cubic $(B, C)$-relation and Weierstrass equation $Y^2 + XY = X^3 - 4X - 1$ on $X_0(21)$ (Proposition~6.1) \\
+\leandecl{torsion21\_properties} & \texttt{theorem} & \texttt{\#L5858} & Root isolation $r_0 \in (299/100, 3)$, slope relation, and inflection-tangent identity (Lemma~6.2) \\
+\leandecl{cubeRoot\_modular\_on\_X0\_6} & \texttt{theorem} & \texttt{\#L6704} & Affirmative theorem for $p = 2$: every admissible $f$ on $\Gamma_0(6)$ is a cube on $\Gamma_0(6)$ (Theorem~1.7(a)) \\
+\leandecl{exists\_\allowbreak cuspUnit6\_\allowbreak noncongruence\_\allowbreak cubeRoot} & \texttt{theorem} & \texttt{\#L6730} & Noncongruence normal index-$3$ cube root of $u_6$ on $X_0(6)$ with no congruence cube root (Theorem~1.7(b)) \\
+\leandecl{counterexample21\_disproof} & \texttt{theorem} & \texttt{\#L7976} & Full verification that $g_{21}$ on $X_0(21)$ satisfies all hypotheses yet has no congruence cube root (Theorem~1.2) \\
+\leandecl{not\_forall\_cubeRoot\_congruence} & \texttt{theorem} & \texttt{\#L8006} & Negative resolution of MathOverflow Question~491004 (Corollary~1.8) \\
+\end{longtable}}
+
+\begin{thebibliography}{99}
+
+\bibitem{ref1} A.~O.~L. Atkin and H.~P.~F. Swinnerton-Dyer, \emph{Modular forms on noncongruence subgroups}, in \emph{Combinatorics} (Proc.\ Sympos.\ Pure Math., vol.~XIX, Univ.\ California, Los Angeles, Calif., 1968), American Mathematical Society, Providence, RI, 1971, pp.~1--25. \url{https://doi.org/10.1090/pspum/019/0337781}
+
+\bibitem{ref2} M.~Knopp and G.~Mason, \emph{Generalized modular forms}, J.~Number Theory \textbf{99} (2003), no.~1, 1--28. \url{https://doi.org/10.1016/S0022-314X(02)00065-3}
+
+\bibitem{ref3} W.~Kohnen and G.~Mason, \emph{On generalized modular forms and their applications}, Nagoya Math.~J. \textbf{192} (2008), 119--136. \url{https://doi.org/10.1017/S0027763000026003}
+
+\bibitem{ref4} C.~A. Kurth and L.~Long, \emph{Computations with finite index subgroups of $\mathrm{PSL}_2(\mathbb{Z})$ using Farey symbols}, in \emph{Advances in Algebra and Combinatorics}, World Scientific, Hackensack, NJ, 2008, pp.~225--242. \url{https://doi.org/10.1142/9789812790019_0015}
+
+\bibitem{ref5} B.~Mazur, \emph{Modular curves and the Eisenstein ideal}, Publ.\ Math.\ Inst.\ Hautes \'Etudes Sci.\ \textbf{47} (1977), 33--186. \url{https://doi.org/10.1007/BF02684339}
+
+\bibitem{ref6} M.~Newman, \emph{Construction and application of a class of modular functions}, Proc.\ London Math.\ Soc.\ (3) \textbf{7} (1957), no.~1, 334--350. \url{https://doi.org/10.1112/plms/s3-7.1.334}
+
+\bibitem{ref7} M.~Newman, \emph{Construction and application of a class of modular functions (II)}, Proc.\ London Math.\ Soc.\ (3) \textbf{9} (1959), no.~3, 373--387. \url{https://doi.org/10.1112/plms/s3-9.3.373}
+
+\bibitem{ref8} G.~Stevens, \emph{Arithmetic on Modular Curves}, Progress in Mathematics, vol.~20, Birkh\"auser, Boston, MA, 1982. \url{https://doi.org/10.1007/978-1-4684-9165-4}
+
+\bibitem{ref9} K.~Wohlfahrt, \emph{An extension of F.~Klein's level concept}, Illinois J.~Math.\ \textbf{8} (1964), no.~3, 529--535. \url{https://doi.org/10.1215/ijm/1256059574}
+
+\bibitem{ref10} yhb, \emph{The cubic root of modular functions}, MathOverflow Question 491004, asked April 14, 2025. \url{https://mathoverflow.net/questions/491004}
+
+\end{thebibliography}
+
+\end{document}

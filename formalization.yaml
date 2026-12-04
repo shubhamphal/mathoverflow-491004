@@ -1,0 +1,234 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Noncongruence Cube Roots of Modular Functions on X_0(3p)"
+  description: >-
+    Complete, self-contained Lean 4 negative resolution of MathOverflow Question
+    491004 ("The cubic root of modular functions", posed by yhb on April 14,
+    2025), accompanied by an AMS LaTeX paper in paper/mathoverflow_491004.tex.
+    On the genus-one modular curve X_0(21) (p = 7, Weierstrass equation
+    Y^2 + X Y = X^3 - 4 X - 1), constructed from first principles via two
+    degree-two Dedekind eta-quotients B and C and the unique real 3-torsion
+    inflection point P_0 = (r_0, y_0) with r_0 in (299/100, 3) and tangent line
+    L_0 = 0, we prove that the explicit modular function
+    g_21 = (X - r_0)^3 / L_0^2 has finite nonzero limits at all four cusps,
+    triple degree-zero divisor 3([-P_0] - [P_0]) on Gamma_0(21) \ H, and a
+    cusp-nonvanishing meromorphic cube root modular for an unramified normal
+    index-3 noncongruence subgroup of Gamma_0(21), yet admits no meromorphic
+    cube root modular for any congruence subgroup of SL_2(Z). Beyond the
+    disproof, we establish the full congruence cube-root trichotomy for every
+    prime p != 3 via the Shimura cubic subgroup Delta_3(3p) (including descent
+    from Gamma_0(9p) to Gamma_0(3p)), exact cardinalities of all, congruence,
+    noncongruence, unramified, and unramified noncongruence normal index-3
+    subgroups of Gamma_0(3p), and the sharp genus-zero dichotomy on X_0(6)
+    (p = 2) together with a cusp-supported eta-quotient modular unit u_6 whose
+    cube root is strictly noncongruence.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.NT", "math.AG", "math.GR", "math.CV"]
+  msc2020: ["11F03", "11F06", "14H52", "20H05", "30D30"]
+
+sources:
+  - title: "Noncongruence Cube Roots of Modular Functions on X_0(3p)"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_491004.tex"
+    relationship: "other"
+    note: "Original negative resolution of MathOverflow Question 491004 (yhb, April 14, 2025), constructing the explicit eta-quotient counterexample g_21 = (X - r_0)^3 / L_0^2 on X_0(21) and establishing unramified normal cube-root monodromy, two-parabolic Whitehead generation, the Shimura cubic congruence trichotomy and Gamma_0(9p) descent, exact Hensel and Shapiro-cocycle counts of all four normal index-3 subgroup families of Gamma_0(3p) for every prime p != 3, and the sharp genus-zero dichotomy on X_0(6); formalized in Mathoverflow491004.lean with AMS paper paper/mathoverflow_491004.{tex,pdf}."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "The cubic root of modular functions"
+    authors:
+      - "yhb"
+    type: "website"
+    location: "https://mathoverflow.net/questions/491004"
+    relationship: "background"
+    note: "Source MathOverflow Question 491004 (asked by yhb on April 14, 2025), asking whether for every prime p != 3 and every meromorphic modular function f on Gamma_0(3p) having neither zeros nor poles at any cusp and having triple degree-zero divisor div(f) = 3 D on X_0(3p), a cube root f^(1/3) is necessarily a modular function for some congruence subgroup of SL_2(Z), such as Gamma_0(9p)."
+    license: "CC-BY-SA-4.0"
+    author_endorsement: "not-contacted"
+
+status:
+  scope: >-
+    Complete, self-contained formalization in Mathoverflow491004.lean (8,021
+    lines, 1 public Mathlib import Mathlib.NumberTheory.ModularForms.Discriminant,
+    26 public definitions, 25 exported theorems, and 316 private helper
+    declarations) resolving MathOverflow Question 491004 in the negative and
+    proving all results of Theorems 1.2 through 1.7, Corollaries 1.5 and 1.8,
+    Propositions 2.1 and 6.1, Theorem 3.1, and Lemmas 3.2 and 6.2 in
+    paper/mathoverflow_491004.tex without sorry, decide, native_decide, or
+    custom axioms.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini"]
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: "Gemini multi-agent system performing mathematical proof discovery, Lean 4 formalization, independent referee and comparator verification, and companion AMS LaTeX paper authoring."
+      cost:
+        wall_time: "approximately 120 minutes end-to-end"
+        spend_usd: "not tracked"
+        hardware: "cloud compute"
+      prompting_notes: "Problem sourced from MathOverflow Question 491004 (yhb, April 14, 2025); formalized directly over Mathlib CongruenceSubgroup.Gamma0, CongruenceSubgroup.IsCongruenceSubgroup, MeromorphicOn, meromorphicOrderAt, and ModularForm.eta without sorry, decide tactic, native_decide, heartbeat overrides, or custom axioms, and audited independently."
+  spend_usd: "not tracked"
+  notes: "Human author directed problem selection, prior-art verification, and submission review; Gemini agents developed the explicit X_0(21) eta-quotient 3-torsion inflection counterexample g_21, the Shimura cubic congruence trichotomy, the Hensel and Shapiro-cocycle subgroup counts, and the X_0(6) dichotomy, wrote Mathoverflow491004.lean, and prepared paper/mathoverflow_491004.tex."
+
+fidelity:
+  divergences: >-
+    None. Modular functions for a subgroup Gamma <= SL_2(Z) are formalized on
+    the complex upper half-plane H = {z in C : Im(z) > 0} using Mathlib
+    MeromorphicOn, finite meromorphicOrderAt at every point (excluding the zero
+    function), punctured-neighborhood Fractional Linear invariance under Gamma
+    (independent of junk values at poles), and meromorphic exponential growth at
+    all SL_2(Z)-cusps; absence of cusp zeros and poles is the existence of a
+    finite nonzero limit as Im(z) -> +infinity at every SL_2(Z)-cusp; the triple
+    degree-zero divisor condition uses the exact reduced stabilizer order
+    e_Gamma(z) = |Gamma_z / (Gamma cap {+-I_2})| and a degree-zero Finsupp
+    divisor D on Gamma \ H with ord_z(f) = 3 e_Gamma(z) D(Gamma z); and
+    congruence subgroups use Mathlib CongruenceSubgroup.IsCongruenceSubgroup.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: "Verified via the Lean 4 kernel and official comparator across all 25 exported theorems (zero sorry, zero decide or native_decide, zero set_option or heartbeat overrides, standard axioms propext, Classical.choice, Quot.sound only), with independent checks against the live MathOverflow 491004 entry and all subgroup counts, eta-quotient q-expansions, elliptic curve invariants, 3-torsion decimals, cusp limits, monodromy matrices, bibliography entries, and companion AMS paper."
+
+alignment:
+  namespace: "Mathoverflow491004"
+  statements:
+    - source: "Proposition 2.1 (paper/mathoverflow_491004.tex)"
+      lean: "Mathoverflow491004.exists_meromorphic_cubeRoot"
+      module: "Mathoverflow491004"
+      status: "proved"
+      note: "Global meromorphic cube-root extraction on the upper half-plane H whenever meromorphicOrderAt f z is finite and divisible by 3 everywhere on H (line 1020)."
+    - source: "Theorem 1.3 (paper/mathoverflow_491004.tex)"
+      lean: "Mathoverflow491004.exists_unramified_normal_cubeRoot_subgroup"
+      module: "Mathoverflow491004"
+      status: "proved"
+      note: "Unramified normal index-1 or index-3 cube-root monodromy subgroup H <= Gamma with cusp-nonvanishing cube root h and maximal invariance property Gamma' cap Gamma <= H (line 1200)."
+    - source: "Theorem 3.1 (paper/mathoverflow_491004.tex)"
+      lean: "Mathoverflow491004.parabolic_whitehead_generation"
+      module: "Mathoverflow491004"
+      status: "proved"
+      note: "Two-parabolic Whitehead generation Gamma_1(M) <= <T, P_M> (Gamma(N) cap Gamma_0(M)) for every squarefree M >= 1 and every N >= 1 (line 1713)."
+    - source: "Lemma 3.2 and Corollary 1.5 (paper/mathoverflow_491004.tex)"
+      lean: "Mathoverflow491004.shimuraCubicSubgroup_properties"
+      module: "Mathoverflow491004"
+      status: "proved"
+      note: "For prime p = 1 (mod 3), the Shimura cubic subgroup Delta_3(3p) is normal of index 3 in Gamma_0(3p), congruence, and does not contain Gamma_0(9p) (line 1836)."
+    - source: "Lemma 3.2 (paper/mathoverflow_491004.tex)"
+      lean: "Mathoverflow491004.isUnramified_shimuraCubicSubgroup_iff"
+      module: "Mathoverflow491004"
+      status: "proved"
+      note: "For prime p = 1 (mod 3), Delta_3(3p) is unramified in Gamma_0(3p) if and only if p = 1 (mod 9) (line 1895)."
+    - source: "Theorem 1.4(a) (paper/mathoverflow_491004.tex)"
+      lean: "Mathoverflow491004.congruence_unramified_classification"
+      module: "Mathoverflow491004"
+      status: "proved"
+      note: "Every unramified congruence normal index-3 subgroup H of Gamma_0(3p) for prime p != 3 forces p = 1 (mod 9) and H = Delta_3(3p) (line 1961)."
+    - source: "Theorem 1.4(b) (paper/mathoverflow_491004.tex)"
+      lean: "Mathoverflow491004.cubeRoot_congruence_trichotomy"
+      module: "Mathoverflow491004"
+      status: "proved"
+      note: "Congruence cube-root trichotomy on Gamma_0(3p): an admissible f has a congruence cube root iff it has a cusp-nonvanishing cube root on Delta_3(3p) when p = 1 (mod 9), or on Gamma_0(3p) otherwise (line 2054)."
+    - source: "Corollary 1.5 (paper/mathoverflow_491004.tex)"
+      lean: "Mathoverflow491004.cubeRoot_gamma0_9p_iff_gamma0_3p"
+      module: "Mathoverflow491004"
+      status: "proved"
+      note: "Descent from Gamma_0(9p) to Gamma_0(3p): an admissible f on Gamma_0(3p) has a cube root modular for Gamma_0(9p) iff it already has a cusp-nonvanishing cube root modular for Gamma_0(3p) (line 2093)."
+    - source: "Theorem 1.6(b) (paper/mathoverflow_491004.tex)"
+      lean: "Mathoverflow491004.card_congruence_normal_index3"
+      module: "Mathoverflow491004"
+      status: "proved"
+      note: "Exact number of congruence normal index-3 subgroups of Gamma_0(3p) for prime p != 3: 4 if p = 2 (mod 3) and 13 if p = 1 (mod 3) (line 2663)."
+    - source: "Theorem 1.4(a) and Theorem 1.6(d) (paper/mathoverflow_491004.tex)"
+      lean: "Mathoverflow491004.card_congruence_unramified_normal_index3"
+      module: "Mathoverflow491004"
+      status: "proved"
+      note: "Exact number of unramified congruence normal index-3 subgroups of Gamma_0(3p) for prime p != 3: 1 if p = 1 (mod 9) and 0 otherwise (line 2824)."
+    - source: "Theorem 1.6(b) (paper/mathoverflow_491004.tex)"
+      lean: "Mathoverflow491004.gamma0_9p_normal_index3"
+      module: "Mathoverflow491004"
+      status: "proved"
+      note: "For every prime p != 3, Gamma_0(9p) is a congruence normal index-3 subgroup of Gamma_0(3p) (line 2845)."
+    - source: "Theorem 1.6(a) (paper/mathoverflow_491004.tex)"
+      lean: "Mathoverflow491004.card_normal_index3"
+      module: "Mathoverflow491004"
+      status: "proved"
+      note: "Exact total number of normal index-3 subgroups of Gamma_0(3p) for prime p != 3: (3^((2p+5)/3) - 1)/2 if p = 2 (mod 3) and (3^((2p+7)/3) - 1)/2 if p = 1 (mod 3) (line 3856)."
+    - source: "Theorem 1.6(b) (paper/mathoverflow_491004.tex)"
+      lean: "Mathoverflow491004.card_noncongruence_normal_index3"
+      module: "Mathoverflow491004"
+      status: "proved"
+      note: "Exact number of noncongruence normal index-3 subgroups of Gamma_0(3p) for prime p != 3: (3^((2p+5)/3) - 1)/2 - 4 if p = 2 (mod 3) and (3^((2p+7)/3) - 1)/2 - 13 if p = 1 (mod 3) (line 3905)."
+    - source: "Theorem 1.6(b) (paper/mathoverflow_491004.tex)"
+      lean: "Mathoverflow491004.exists_noncongruence_normal_index3"
+      module: "Mathoverflow491004"
+      status: "proved"
+      note: "Existence of a noncongruence normal index-3 subgroup of Gamma_0(3p) for every prime p != 3 (line 3921)."
+    - source: "Theorem 1.6(c) (paper/mathoverflow_491004.tex)"
+      lean: "Mathoverflow491004.card_unramified_normal_index3"
+      module: "Mathoverflow491004"
+      status: "proved"
+      note: "Exact number (3^(2 g(X_0(3p))) - 1)/2 of unramified normal index-3 subgroups of Gamma_0(3p) for every prime p != 3 (line 4255)."
+    - source: "Theorem 1.6(d) (paper/mathoverflow_491004.tex)"
+      lean: "Mathoverflow491004.card_noncongruence_unramified_normal_index3"
+      module: "Mathoverflow491004"
+      status: "proved"
+      note: "Exact number (3^(2 g(X_0(3p))) - 1)/2 - 1_{p = 1 (mod 9)} of unramified noncongruence normal index-3 subgroups of Gamma_0(3p) for every prime p != 3 (line 4403)."
+    - source: "Theorem 1.6(d) (paper/mathoverflow_491004.tex)"
+      lean: "Mathoverflow491004.four_le_card_noncongruence_unramified_normal_index3"
+      module: "Mathoverflow491004"
+      status: "proved"
+      note: "Every prime p >= 5 admits at least 4 unramified noncongruence normal index-3 subgroups of Gamma_0(3p) (line 4443)."
+    - source: "Theorem 1.6(b) (paper/mathoverflow_491004.tex)"
+      lean: "Mathoverflow491004.not_forall_index3_congruence"
+      module: "Mathoverflow491004"
+      status: "proved"
+      note: "Refutation of the universal claim that every index-3 subgroup of Gamma_0(3p) for prime p != 3 is a congruence subgroup (line 4466)."
+    - source: "Section 5 (paper/mathoverflow_491004.tex)"
+      lean: "Mathoverflow491004.modularGenus3p_eq_zero_iff"
+      module: "Mathoverflow491004"
+      status: "proved"
+      note: "Among primes p != 3, the genus g(X_0(3p)) equals 0 if and only if p = 2 (line 4476)."
+    - source: "Proposition 6.1 (paper/mathoverflow_491004.tex)"
+      lean: "Mathoverflow491004.weierstrass_equation_21"
+      module: "Mathoverflow491004"
+      status: "proved"
+      note: "Exact cubic eta-quotient relation B^2 C - B C^2 + 3 B C - B + 7 C = 0 and Weierstrass equation Y^2 + X Y = X^3 - 4 X - 1 on X_0(21) (line 5581)."
+    - source: "Lemma 6.2 (paper/mathoverflow_491004.tex)"
+      lean: "Mathoverflow491004.torsion21_properties"
+      module: "Mathoverflow491004"
+      status: "proved"
+      note: "Isolation and uniqueness of the real 3-torsion root r_0 in (299/100, 3) of psi_3, ordinate and slope identities, and algebraic inflection-tangent factorization on E_21 (line 5858)."
+    - source: "Theorem 1.7(a) (paper/mathoverflow_491004.tex)"
+      lean: "Mathoverflow491004.cubeRoot_modular_on_X0_6"
+      module: "Mathoverflow491004"
+      status: "proved"
+      note: "Affirmative genus-zero theorem on X_0(6) (p = 2): every admissible f on Gamma_0(6) admits a cusp-nonvanishing meromorphic cube root already modular for Gamma_0(6) (line 6704)."
+    - source: "Theorem 1.7(b) (paper/mathoverflow_491004.tex)"
+      lean: "Mathoverflow491004.exists_cuspUnit6_noncongruence_cubeRoot"
+      module: "Mathoverflow491004"
+      status: "proved"
+      note: "The cusp-supported eta-quotient modular unit u_6 on Gamma_0(6) admits a cube root modular for a normal index-3 noncongruence subgroup of Gamma_0(6), and no cube root modular for any congruence subgroup (line 6730)."
+    - source: "Theorem 1.2 (paper/mathoverflow_491004.tex)"
+      lean: "Mathoverflow491004.counterexample21_disproof"
+      module: "Mathoverflow491004"
+      status: "proved"
+      note: "Explicit counterexample g_21 = (X - r_0)^3 / L_0^2 on Gamma_0(21) (p = 7): modular, cusp-nonvanishing, triple degree-zero divisor, cube root modular for an unramified noncongruence normal index-3 subgroup, and no congruence cube root (line 7976)."
+    - source: "Corollary 1.8 (paper/mathoverflow_491004.tex)"
+      lean: "Mathoverflow491004.not_forall_cubeRoot_congruence"
+      module: "Mathoverflow491004"
+      status: "proved"
+      note: "Negative resolution of MathOverflow Question 491004: not every cusp-nonvanishing meromorphic modular function on Gamma_0(3p) (p != 3 prime) with triple degree-zero divisor admits a congruence modular cube root (line 8006)."
