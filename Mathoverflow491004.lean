@@ -6114,8 +6114,8 @@ private lemma cusp6_lim :
       dsimp [v]; push_cast; rw [← mul_div_assoc, div_eq_div_iff hd6 (by simpa using hun)]
       ring) (by push_cast; ring)
     dsimp [comp_apply]; rw [hmw]; unfold cuspUnit6
-    simp only [reduceAdd, reduceSub, reduceNeg] at t1 t6 t2 t3
-    rw [t1, t6, t2, t3, hrat (-2) 1 (-1) 2 2 1 1 2 (csqrt_ne _) (by norm_num),
+    rw [t1, t6, t2, t3,
+      hrat (-2) 1 (-1) 2 2 1 1 2 (csqrt_ne _) (by norm_num),
       huQ hw 2 3 1 6 0 (by omega) (by omega) (by omega) (by omega) rfl,
       show ((2 : ℕ) : ℂ) ^ 2 * (1 : ℕ) ^ 4 / ((1 : ℕ) ^ 4 * (2 : ℕ) ^ 2) = 1 by norm_num]
     simp only [zpow_zero, one_mul, w, ofReal_neg, ofReal_one]
@@ -6143,8 +6143,8 @@ private lemma cusp6_lim :
       dsimp [v]; push_cast; rw [← mul_div_assoc, div_eq_div_iff hd6 (by simpa using hun)]
       ring) (by push_cast; ring) (by omega)
     dsimp [comp_apply]; rw [hmw, show (z - 1) / 3 = w by simp [w]; ring]; unfold cuspUnit6
-    simp only [reduceAdd, reduceSub, reduceNeg] at t1 t6 t2 t3
-    rw [t1, t6, t2, t3, hrat (-1) 1 1 (-1) 3 1 3 1 (csqrt_ne _) (by norm_num),
+    rw [t1, t6, t2, t3,
+      hrat (-1) 1 1 (-1) 3 1 3 1 (csqrt_ne _) (by norm_num),
       huQ hw 3 2 6 1 (-1) (by omega) (by omega) (by omega) (by omega) rfl]
     have hqw : q w ≠ 0 := exp_ne_zero _; simp only [zpow_neg, zpow_one]; field_simp [hqw]
     simp only [w, ofReal_neg, ofReal_one]; ring
